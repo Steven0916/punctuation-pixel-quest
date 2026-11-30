@@ -168,6 +168,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:calc(var(-
 .hint.ok{color:#7dffb0}.hint.bad{color:#ff8fa3}
 .keys{text-align:left;font-size:calc(var(--u)*7);line-height:1.9}
 .keys kbd{background:#fbf3dc;color:#2a2438;border:calc(var(--u)*1) solid #000;border-bottom-width:calc(var(--u)*2);border-radius:calc(var(--u)*1.5);padding:0 calc(var(--u)*2);font:inherit;font-weight:900;margin:0 calc(var(--u)*.5)}
+/* ===== 放大按鍵 ===== */
+:root{--ts:1.35}
+#tpad{width:calc(var(--u)*96*var(--ts));height:calc(var(--u)*46*var(--ts));border-radius:calc(var(--u)*23*var(--ts));font-size:calc(var(--u)*17*var(--ts));bottom:calc(var(--u)*5)}
+#tJump{width:calc(var(--u)*46*var(--ts));height:calc(var(--u)*46*var(--ts));font-size:calc(var(--u)*13*var(--ts));bottom:calc(var(--u)*8)}
+#tRun{width:calc(var(--u)*34*var(--ts));height:calc(var(--u)*34*var(--ts));font-size:calc(var(--u)*9*var(--ts));right:calc(var(--u)*(14 + 46*var(--ts)) + env(safe-area-inset-right,0px));bottom:calc(var(--u)*6)}
+#tDown{width:calc(var(--u)*30*var(--ts));height:calc(var(--u)*30*var(--ts));font-size:calc(var(--u)*11*var(--ts));left:calc(var(--u)*(6 + 30*var(--ts)) );bottom:calc(var(--u)*(9 + 46*var(--ts)))}
+button{min-height:calc(var(--u)*15)}
+button.sm{min-height:calc(var(--u)*12)}
+#hud2 button{min-height:calc(var(--u)*13);font-size:calc(var(--u)*7.5);padding:calc(var(--u)*2) calc(var(--u)*5)}
+#qopts button{min-width:calc(var(--u)*36);padding:calc(var(--u)*3) calc(var(--u)*6)}
+#qopts .ch{font-size:calc(var(--u)*18)}
+#qopts .cap{font-size:calc(var(--u)*6)}
+button.bookmark{font-size:calc(var(--u)*13);min-width:calc(var(--u)*96)}
 </style>
 </head>
 <body>
@@ -196,7 +209,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:calc(var(-
       <kbd>Shift</kbd>／<kbd>X</kbd>／<kbd>J</kbd> 衝刺　<kbd>↓</kbd>／<kbd>S</kbd> 站在水管上進水管　<kbd>Esc</kbd>／<kbd>P</kbd> 暫停<br>
       答題：<kbd>1</kbd>～<kbd>9</kbd> 選標點，<kbd>Enter</kbd> 繼續，拼圖用 <kbd>Backspace</kbd> 退回一片<br>
       手把：十字鍵或左搖桿移動，A 跳，X 衝刺，Start 暫停<br>
-      <label><input type="checkbox" id="chkAuto" style="width:auto"> 自動衝刺（不用按衝刺鍵）</label>　<label><input type="checkbox" id="chkVib" checked style="width:auto"> 觸控震動</label>
+      <label><input type="checkbox" id="chkAuto" style="width:auto"> 自動衝刺（不用按衝刺鍵）</label>　<label><input type="checkbox" id="chkVib" checked style="width:auto"> 觸控震動</label><br>
+      <label>按鍵大小　<select id="selBtn" style="font:inherit;padding:calc(var(--u)*1.5)"><option value="m">標準</option><option value="l" selected>大</option><option value="xl">特大</option></select></label>
     </div>
     <div class="tag">Esc / P 也可以暫停與繼續</div></div>
 
@@ -759,7 +773,7 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 /* ---------- 8. 遊戲主邏輯 ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let SC=2;   // SC：依螢幕解析度調整的畫質倍率
-const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{},diff:'normal',save:true,cls:'',clsName:'',autoRun:false,vib:true};   // 進度只存在記憶體
+const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{},diff:'normal',save:true,cls:'',clsName:'',autoRun:false,vib:true,btnSize:'l'};   // 進度只存在記憶體
 let S=null,mode='menu',TL=null,deck=null,Q=null;
 const K={left:0,right:0,jump:0,run:0,down:0};
 // 手感參數：想讓遊戲更簡單／更難，只要改這裡
@@ -1192,16 +1206,17 @@ async function submitScore(){
 
 /* ---------- 進度保存（可關閉）與作答紀錄上傳 ---------- */
 const LS_KEY='punct-adventure-v1';
-function saveG(){if(!G.save)return;try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,save:true,name:G.name,cls:G.cls,diff:G.diff,autoRun:G.autoRun,vib:G.vib,best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected}))}catch(e){}}
+function saveG(){if(!G.save)return;try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,save:true,name:G.name,cls:G.cls,diff:G.diff,autoRun:G.autoRun,vib:G.vib,btnSize:G.btnSize,best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(LS_KEY)}catch(e){}}
 function flushStats(){   // 把這一關的答題結果（每個標點對幾次、錯幾次）送給老師頁面；沒有班級代碼就不上傳
  if(!S||!S.lvStats)return;const items=Object.entries(S.lvStats).map(([p,v])=>({p,r:v.r,w:v.w})).filter(x=>x.r+x.w>0);S.lvStats={};if(!items.length||!G.cls)return;
  try{fetch('/api/answers',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,body:JSON.stringify({cls:G.cls,name:G.name||'無名勇者',items})}).catch(()=>{})}catch(e){}}
+function applyBtnSize(){document.documentElement.style.setProperty('--ts',{m:1,l:1.35,xl:1.7}[G.btnSize]||1.35)}   // 觸控按鍵大小
 function initUI(){
  let d=null;try{d=JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){}
- if(d&&d.v===1)Object.assign(G,{name:d.name||'',cls:d.cls||'',diff:d.diff||'normal',autoRun:!!d.autoRun,vib:d.vib!==false,best:d.best||{},stars:d.stars||{},unlocked:d.unlocked||0,stats:d.stats||{},collected:d.collected||{}});
+ if(d&&d.v===1)Object.assign(G,{name:d.name||'',cls:d.cls||'',diff:d.diff||'normal',autoRun:!!d.autoRun,vib:d.vib!==false,btnSize:d.btnSize||'l',best:d.best||{},stars:d.stars||{},unlocked:d.unlocked||0,stats:d.stats||{},collected:d.collected||{}});
  const qc=(new URLSearchParams(location.search).get('c')||'').trim().toUpperCase().slice(0,8);if(qc)G.cls=qc;   // 老師給的連結 ?c=代碼
- $('name').value=G.name;$('cls').value=G.cls;$('diff').value=G.diff;$('chkSave').checked=G.save;$('chkAuto').checked=G.autoRun;$('chkVib').checked=G.vib;
+ $('name').value=G.name;$('cls').value=G.cls;$('diff').value=G.diff;$('chkSave').checked=G.save;$('chkAuto').checked=G.autoRun;$('chkVib').checked=G.vib;$('selBtn').value=G.btnSize;applyBtnSize();$('selBtn').onchange=()=>{G.btnSize=$('selBtn').value;applyBtnSize();saveG()};
  $('bStart').textContent=G.unlocked>0?'▶ 繼續冒險':'▶ 開始冒險';
  $('diff').onchange=()=>{G.diff=$('diff').value;saveG()};
  $('chkSave').onchange=()=>{G.save=$('chkSave').checked;if(G.save)saveG();else clearSave()};
