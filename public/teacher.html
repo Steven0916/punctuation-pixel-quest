@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>老師頁面｜標點符號大冒險</title>
 <style>
+@font-face{font-family:"NotoTC";src:url(/fonts/NotoSansTC-500.woff2) format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:"NotoTC";src:url(/fonts/NotoSansTC-800.woff2) format("woff2");font-weight:700 900;font-display:swap}
 :root{--bg:#12102b;--card:#29366f;--hi:#ffcd75;--ok:#7dffb0;--bad:#ff8fa3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;padding:16px;max-width:980px;margin-inline:auto;line-height:1.6}
+body{margin:0;background:var(--bg);color:#fff;font-family:"NotoTC","Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC","Noto Sans CJK TC",sans-serif;padding:16px;max-width:980px;margin-inline:auto;line-height:1.6}
 h1{color:var(--hi);font-size:1.5rem;margin:.2em 0}
 h2{color:var(--hi);font-size:1.1rem;margin:0 0 8px}
 .card{background:var(--card);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:14px;margin:14px 0}
@@ -17,18 +19,21 @@ th{color:#c9d3ff;font-weight:700;font-size:.9rem}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:12px;background:#000;border-radius:6px;overflow:hidden;min-width:90px}
 .bar i{display:block;height:100%}
-button,input{font:inherit;padding:8px 12px;border:3px solid #000}
-input{display:block;width:100%;max-width:320px;margin:6px 0}
+button,input,select{font:inherit;padding:8px 12px;border:3px solid #000}
+input,select{display:block;width:100%;max-width:320px;margin:6px 0}
 button{background:var(--hi);font-weight:900;cursor:pointer}
-button.alt{background:#8fd3ff}
+button.alt{background:#8fd3ff}button.danger{background:#ff8fa3}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 a{color:#8fd3ff}
 .muted{color:#aab4e8;font-size:.9rem}
 .msg{min-height:1.6em;font-weight:700}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
 .tag{display:inline-block;background:#000a;padding:2px 10px;border-radius:99px;margin:2px;font-size:.9rem}
 tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
 .big{font-size:1.4rem;font-weight:900;color:var(--hi)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;font-weight:900;letter-spacing:.15em;color:var(--hi)}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>.card{flex:1;min-width:180px;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inline input{margin:0;max-width:220px}
 </style>
 </head>
 <body>
@@ -54,7 +59,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
 </div>
 
 <div id="main" style="display:none">
-  <div class="muted">這裡顯示所有學生的作答紀錄（每個標點答對／答錯幾次），每關結束時自動上傳。
+  <div class="muted">學生要輸入「班級代碼」才會上傳成績與作答紀錄；沒有代碼只能練習。
     <button class="alt" id="bOut" style="padding:2px 10px">登出</button> <button class="alt" id="bPw" style="padding:2px 10px">改密碼</button></div>
   <div id="vPw" class="card" style="display:none">
     <h2>修改密碼</h2>
@@ -63,7 +68,17 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
     <button id="bChange">修改</button><div id="mPw" class="msg"></div>
   </div>
 
-  <div class="row" style="margin-top:14px">
+  <div class="card">
+    <h2>班級與代碼</h2>
+    <div class="inline"><input id="cname" maxlength="20" placeholder="班級名稱，例如：五年二班"><button id="bNew">建立班級</button></div>
+    <div id="mCls" class="msg"></div>
+    <table><thead><tr><th>代碼</th><th>班級</th><th class="n">學生數</th><th>給學生</th><th></th></tr></thead><tbody id="tbCls"></tbody></table>
+    <div class="muted">把代碼或連結給學生。學生請用座號或暱稱，不要輸入真實姓名。連結會自動帶入班級代碼。</div>
+  </div>
+
+  <div class="card"><div class="inline"><b>查看班級：</b><select id="selCls" style="max-width:260px"></select></div></div>
+
+  <div class="row">
     <div class="card"><div class="muted">學生人數</div><div class="big" id="kPlayers">-</div></div>
     <div class="card"><div class="muted">總作答次數</div><div class="big" id="kTotal">-</div></div>
     <div class="card"><div class="muted">全班正確率</div><div class="big" id="kAcc">-</div></div>
@@ -73,19 +88,20 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
     <table><thead><tr><th>標點</th><th>名稱</th><th style="width:35%">答對率</th><th class="n">答對</th><th class="n">答錯</th></tr></thead><tbody id="byP"></tbody></table>
     <button id="reset" style="display:none;margin-top:10px">← 看全班</button></div>
   <div class="card"><h2>學生列表（點一下看個人）</h2>
-    <table><thead><tr><th>名字</th><th style="width:35%">答對率</th><th class="n">作答次數</th><th>最近一次</th></tr></thead><tbody id="byN"></tbody></table></div>
+    <table><thead><tr><th>座號／暱稱</th><th style="width:35%">答對率</th><th class="n">作答次數</th><th>最近一次</th></tr></thead><tbody id="byN"></tbody></table></div>
 </div>
 
 <script>
 const NAMES={'，':'逗號','。':'句號','、':'頓號','；':'分號','：':'冒號','？':'問號','！':'驚嘆號','「」':'引號','『』':'雙引號','……':'刪節號','——':'破折號','（）':'括號','《》':'書名號','〈〉':'篇名號'};
 const ORDER=Object.keys(NAMES);
 const $=id=>document.getElementById(id);
-let rows=[],who=null,token='';
+let rows=[],classes=[],who=null,token='',cur='';
 try{token=sessionStorage.getItem('tt')||''}catch(e){}
 const show=v=>['vSetup','vLogin','main'].forEach(x=>$(x).style.display=x===v?'':'none');
 const msg=(id,t,c)=>{$(id).textContent=t;$(id).className='msg '+(c||'')};
-async function api(body){
-  const r=await fetch('/api/teacher',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+const H=()=>({'content-type':'application/json','x-teacher-token':token});
+async function api(body,url='/api/teacher'){
+  const r=await fetch(url,{method:'POST',headers:H(),body:JSON.stringify(body)});
   return {s:r.status,d:await r.json().catch(()=>({}))};
 }
 function gotToken(t){token=t;try{sessionStorage.setItem('tt',t)}catch(e){}}
@@ -120,29 +136,61 @@ $('bChange').onclick=async()=>{
   else if(r.s===429)msg('mPw','錯誤次數太多，請稍後再試','bad');
   else msg('mPw','目前的密碼不對','bad');
 };
+
 async function loadData(){
-  const r=await fetch('/api/answers',{headers:{'x-teacher-token':token}});
-  if(r.status===401){token='';show('vLogin');return}
-  rows=await r.json();show('main');render();
+  const [a,c]=await Promise.all([fetch('/api/answers',{headers:H()}),fetch('/api/classes',{headers:H()})]);
+  if(a.status===401||c.status===401){token='';show('vLogin');return}
+  rows=await a.json();classes=await c.json();show('main');renderClasses();render();
 }
 
+/* ---- 班級管理 ---- */
+function renderClasses(){
+  const tb=$('tbCls');tb.innerHTML='';
+  if(!classes.length){const tr=tb.insertRow(),c=tr.insertCell();c.colSpan=5;c.className='muted';c.textContent='還沒有班級，請先在上面建立一個。'}
+  classes.forEach(k=>{
+    const tr=tb.insertRow(),link=location.origin+'/?c='+k.code;
+    const c1=tr.insertCell();c1.className='code';c1.textContent=k.code;
+    tr.insertCell().textContent=k.name;
+    const c3=tr.insertCell();c3.className='n';c3.textContent=k.players;
+    const c4=tr.insertCell();const cp=document.createElement('button');cp.className='alt';cp.style.padding='2px 10px';cp.textContent='複製連結';
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);cp.textContent='已複製 ✔'}catch(e){prompt('請複製這個連結',link)}setTimeout(()=>cp.textContent='複製連結',1500)};c4.appendChild(cp);
+    const c5=tr.insertCell();const del=document.createElement('button');del.className='danger';del.style.padding='2px 10px';del.textContent='刪除';let armed=0;
+    del.onclick=async()=>{if(!armed){armed=1;del.textContent='再按一次：連同成績一起刪除';setTimeout(()=>{armed=0;del.textContent='刪除'},3500);return}
+      await api({action:'delete',code:k.code},'/api/classes');if(cur===k.code)cur='';await loadData()};c5.appendChild(del);
+  });
+  const sel=$('selCls');sel.innerHTML='';
+  const o0=document.createElement('option');o0.value='';o0.textContent='全部班級';sel.appendChild(o0);
+  classes.forEach(k=>{const o=document.createElement('option');o.value=k.code;o.textContent=k.name+'（'+k.code+'）';sel.appendChild(o)});
+  if(!classes.some(k=>k.code===cur))cur='';sel.value=cur;
+}
+$('selCls').onchange=()=>{cur=$('selCls').value;who=null;render()};
+$('bNew').onclick=async()=>{
+  const name=$('cname').value.trim();if(!name)return msg('mCls','請先輸入班級名稱','bad');
+  const r=await api({action:'create',name},'/api/classes');
+  if(r.s===201){$('cname').value='';msg('mCls','已建立：'+r.d.name+'，代碼 '+r.d.code,'ok');cur=r.d.code;await loadData()}
+  else msg('mCls',r.d.error==='limit'?'班級太多了（最多 50 個）':'建立失敗，請再試一次','bad');
+};
+$('cname').onkeydown=e=>{if(e.key==='Enter')$('bNew').click()};
+
+/* ---- 作答統計 ---- */
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const col=p=>p===null?'#888':p>=80?'#7dffb0':p>=60?'#ffcd75':'#ff8fa3';
 const bar=p=>`<div class="bar"><i style="width:${p||0}%;background:${col(p)}"></i></div>`;
 function agg(list,keyf){const m={};list.forEach(r=>{const k=keyf(r),x=m[k]||(m[k]={ok:0,ng:0,t:''});x.ok+=r.ok;x.ng+=r.ng;if(r.updated_at>x.t)x.t=r.updated_at});return m}
 function td(txt,cls){const c=document.createElement('td');if(cls)c.className=cls;c.textContent=txt;return c}
 function render(){
-  const list=who?rows.filter(r=>r.name===who):rows;
+  const base=cur?rows.filter(r=>r.cls===cur):rows;
+  const list=who?base.filter(r=>r.name===who):base;
   const byP=agg(list,r=>r.punct),all=Object.values(byP).reduce((a,x)=>({ok:a.ok+x.ok,ng:a.ng+x.ng}),{ok:0,ng:0});
-  $('kPlayers').textContent=new Set(rows.map(r=>r.name)).size;$('kTotal').textContent=all.ok+all.ng;$('kAcc').textContent=all.ok+all.ng?pct(all.ok,all.ok+all.ng)+'%':'-';
-  $('tblTitle').textContent=who?`「${who}」各標點答對率`:'全班各標點答對率';$('reset').style.display=who?'':'none';
+  $('kPlayers').textContent=new Set(base.map(r=>r.cls+'|'+r.name)).size;$('kTotal').textContent=all.ok+all.ng;$('kAcc').textContent=all.ok+all.ng?pct(all.ok,all.ok+all.ng)+'%':'-';
+  $('tblTitle').textContent=who?`「${who}」各標點答對率`:'各標點答對率';$('reset').style.display=who?'':'none';
   const tb=$('byP');tb.innerHTML='';
   ORDER.forEach(k=>{const x=byP[k]||{ok:0,ng:0},p=pct(x.ok,x.ok+x.ng),tr=tb.insertRow();
     tr.append(td(k),td(NAMES[k]));const c=tr.insertCell();c.innerHTML=p===null?'<span class="muted">尚無資料</span>':bar(p)+`<span class="muted">${p}%</span>`;tr.append(td(x.ok,'n'),td(x.ng,'n'))});
   const weak=ORDER.map(k=>{const x=byP[k];return x&&x.ok+x.ng>=3?{k,p:pct(x.ok,x.ok+x.ng),n:x.ok+x.ng}:null}).filter(Boolean).sort((a,b)=>a.p-b.p).slice(0,4);
   $('weak').innerHTML=weak.length?'':'<span class="muted">資料還不夠（每個標點至少要有 3 次作答）。</span>';
   weak.forEach(w=>{const s=document.createElement('span');s.className='tag';s.textContent=`${w.k} ${NAMES[w.k]}　${w.p}%（${w.n}次）`;s.style.borderLeft='4px solid '+col(w.p);$('weak').appendChild(s)});
-  const byN=agg(rows,r=>r.name),nb=$('byN');nb.innerHTML='';
+  const byN=agg(base,r=>r.name),nb=$('byN');nb.innerHTML='';
   Object.entries(byN).sort((a,b)=>b[1].t.localeCompare(a[1].t)).forEach(([n,x])=>{const p=pct(x.ok,x.ok+x.ng),tr=nb.insertRow();tr.className='click';tr.onclick=()=>{who=n;render();scrollTo(0,0)};
     tr.append(td(n));const c=tr.insertCell();c.innerHTML=bar(p)+`<span class="muted">${p}%</span>`;tr.append(td(x.ok+x.ng,'n'),td(x.t.slice(0,16)))});
 }
