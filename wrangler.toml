@@ -1,0 +1,8 @@
+name = "punctuation-pixel-quest"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "punctuation-quest-db"
+database_id = "1555c430-6116-4a92-9759-2494c7bffd83"

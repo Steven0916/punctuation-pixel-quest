@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>標點符號像素闖關</title>
+<style>
+:root{--bg:#1a1c2c;--panel:#29366f;--ink:#f4f4f4;--hi:#ffcd75;--ok:#38b764}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei","Noto Sans TC",monospace;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:720px;padding:16px}
+h1{font-size:1.6rem;text-align:center;color:var(--hi);text-shadow:3px 3px 0 #000;margin:8px 0 16px}
+.box{background:var(--panel);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:16px;margin-bottom:16px}
+button{font:inherit;cursor:pointer;background:var(--hi);color:#000;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:10px 16px;font-weight:bold}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+input{font:inherit;padding:10px;border:4px solid #000;width:100%;margin:8px 0}
+.hidden{display:none}
+.hud{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:8px}
+.track{position:relative;height:56px;background:linear-gradient(#41a6f6 70%,#38b764 70%);border:4px solid #000;margin-bottom:12px;overflow:hidden}
+#hero{position:absolute;bottom:14px;left:0;width:24px;height:24px;background:#b13e53;border:3px solid #000;transition:left .4s steps(6)}
+#flag{position:absolute;bottom:14px;right:8px;font-size:28px}
+#q{font-size:1.5rem;line-height:1.8;text-align:center;min-height:80px}
+#q .blank{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--hi);color:var(--hi)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px;margin-top:8px}
+.opts button{font-size:1.6rem}
+#fb{min-height:1.6em;text-align:center;font-weight:bold;margin-top:10px}
+.ok{color:var(--ok)}.bad{color:#ff8fa3}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px;border-bottom:2px solid #000;text-align:left}
+td:first-child,th:first-child{width:3em}
+td:last-child,th:last-child{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>▓ 標點符號像素闖關 ▓</h1>
+
+<section id="start" class="box">
+  <p>每一關有一個句子缺了標點符號，選出正確的標點。答對前進，答錯扣一顆心。</p>
+  <label>你的名字<input id="name" maxlength="12" placeholder="輸入暱稱"></label>
+  <button id="go">開始闖關</button>
+</section>
+
+<section id="game" class="box hidden">
+  <div class="hud"><span id="lv"></span><span id="hearts"></span><span id="sc"></span></div>
+  <div class="track"><div id="hero"></div><div id="flag">🚩</div></div>
+  <div id="q"></div>
+  <div class="opts" id="opts"></div>
+  <div id="fb"></div>
+</section>
+
+<section id="end" class="box hidden">
+  <h2 id="result"></h2>
+  <p id="saveMsg"></p>
+  <button id="again">再玩一次</button>
+</section>
+
+<section class="box">
+  <h2>🏆 全球排行榜</h2>
+  <table><thead><tr><th>#</th><th>玩家</th><th>分數</th></tr></thead><tbody id="board"><tr><td colspan="3">載入中…</td></tr></tbody></table>
+</section>
+</main>
+
+<script>
+const BANK=[
+["今天天氣真好","，","我們去公園玩吧。"],
+["你叫什麼名字","？",""],
+["哇","！","好漂亮的煙火"],
+["媽媽說","：","「早點回家。」"],
+["我喜歡蘋果","、","香蕉和橘子。"],
+["他說「明天會下雨","」","。"],
+["你吃飽了嗎","？",""],
+["太棒了","！","我們贏了"],
+["春天到了","，","花都開了。"],
+["我今天要買","：","筆記本、鉛筆和橡皮擦。"],
+["小明跑得很快","。","小華跑得更快。"],
+["老師問：","「","你們懂了嗎？」"],
+["紅色","、","黃色和藍色是三原色。"],
+["真的嗎","？","我不敢相信"],
+["下課了","，","同學們衝出教室。"],
+["小心","！","前面有車"],
+["你會騎腳踏車","，","還是會溜冰？"],
+["他慢慢地走進房間","。",""],
+["書包裡有國文","、","數學、英文三本書。"],
+["快跑","！","鈴聲響了"]
+];
+const OPTS=["，","。","？","！","、","：","「","」"];
+const $=id=>document.getElementById(id);
+let qs,i,score,lives,name,locked;
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const hearts=()=>"❤".repeat(lives)+"♡".repeat(3-lives);
+
+async function board(){
+  const tb=$("board");
+  try{
+    const r=await fetch("/api/scores");
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    tb.innerHTML="";
+    if(!d.length){tb.innerHTML="<tr><td colspan='3'>還沒有紀錄，來當第一名！</td></tr>";return}
+    d.forEach((s,n)=>{
+      const tr=tb.insertRow();
+      tr.insertCell().textContent=n+1;
+      tr.insertCell().textContent=s.name;
+      tr.insertCell().textContent=s.score;
+    });
+  }catch(e){tb.innerHTML="<tr><td colspan='3'>排行榜暫時無法載入</td></tr>"}
+}
+function start(){
+  name=$("name").value.trim()||"無名勇者";
+  qs=shuffle(BANK).slice(0,10);i=0;score=0;lives=3;
+  $("start").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.remove("hidden");
+  show();
+}
+function show(){
+  const [a,ans,b]=qs[i];
+  $("lv").textContent="第 "+(i+1)+"/10 關";
+  $("hearts").textContent=hearts();
+  $("sc").textContent=score+" 分";
+  $("hero").style.left="calc("+(i*9)+"% )";
+  $("q").innerHTML="";
+  $("q").append(a);
+  const bl=document.createElement("span");bl.className="blank";bl.id="bl";bl.textContent="　";
+  $("q").append(bl,b);
+  $("fb").textContent="";
+  const set=new Set([ans]);
+  while(set.size<5)set.add(OPTS[Math.floor(Math.random()*OPTS.length)]);
+  $("opts").innerHTML="";
+  shuffle([...set]).forEach(o=>{const btn=document.createElement("button");btn.textContent=o;btn.onclick=()=>pick(o);$("opts").appendChild(btn)});
+  locked=false;
+}
+function pick(o){
+  if(locked)return;locked=true;
+  const ans=qs[i][1];$("bl").textContent=ans;
+  if(o===ans){score+=10;$("fb").className="ok";$("fb").textContent="答對了！+10";}
+  else{lives--;$("fb").className="bad";$("fb").textContent="答錯了，正確是「"+ans+"」";}
+  $("sc").textContent=score+" 分";$("hearts").textContent=hearts();
+  setTimeout(()=>{i++;if(lives<=0||i>=10)finish();else show()},1100);
+}
+async function finish(){
+  $("game").classList.add("hidden");$("end").classList.remove("hidden");
+  $("result").textContent=(lives>0?"🎉 通關成功！":"💀 闖關失敗")+" 得分 "+score;
+  $("saveMsg").textContent="儲存成績中…";
+  try{
+    const r=await fetch("/api/scores",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,score})});
+    $("saveMsg").textContent=r.ok?"成績已記錄到排行榜！":"成績儲存失敗";
+  }catch(e){$("saveMsg").textContent="成績儲存失敗"}
+  board();
+}
+$("go").onclick=start;
+$("again").onclick=()=>{$("end").classList.add("hidden");$("start").classList.remove("hidden")};
+board();
+</script>
+</body>
+</html>
