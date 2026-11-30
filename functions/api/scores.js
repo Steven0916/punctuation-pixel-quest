@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
   const name = String(b.name ?? "").trim().slice(0, 12) || "無名勇者";
   const score = Number(b.score);
-  if (!Number.isInteger(score) || score < 0 || score > 100) return json({ error: "bad score" }, 400);
+  if (!Number.isInteger(score) || score < 0 || score > 1000000) return json({ error: "bad score" }, 400);
   await env.DB.prepare("INSERT INTO scores (name, score) VALUES (?, ?)").bind(name, score).run();
   return json({ ok: true }, 201);
 }
