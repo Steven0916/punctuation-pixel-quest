@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>標點符號大冒險</title>
+<meta name="theme-color" content="#07061a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f8b800'/%3E%3Ctext x='8' y='13' font-size='13' font-weight='bold' text-anchor='middle'%3E%EF%BC%9F%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ===== 版面：整個遊戲縮放在 480x272 的虛擬畫面內，--u 為 1 個虛擬像素的實際大小 ===== */
@@ -62,13 +64,45 @@ table{border-collapse:collapse;width:100%}
 .star{color:#ffcd75}
 #rot{display:none;position:fixed;left:0;right:0;top:0;background:#b13e53;text-align:center;padding:6px;font-size:14px;z-index:9}
 @media (orientation:portrait){#rot{display:block}}
+/* ===== 美化層 ===== */
+body{background:radial-gradient(circle at 50% 40%,#1c1850,#07061a 70%)}
+#wrap{box-shadow:0 0 0 3px #000,0 0 50px #5c94fc66;border-radius:6px}
+.screen{animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(calc(var(--u)*4))}}
+button{background:linear-gradient(#ffe29a,#ffbf3f);transition:filter .1s,transform .1s}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(calc(var(--u)*-1))}
+button.alt{background:linear-gradient(#cdeeff,#6cc0f5)}
+.card{background:linear-gradient(#34428a,#29366f);border-radius:calc(var(--u)*2);outline:calc(var(--u)*1) solid #ffffff22;outline-offset:calc(var(--u)*-3)}
+#scrTitle{background:linear-gradient(#5c94fc 0%,#9edcff 45%,#cfeaff 62%,#43b047 62%,#43b047 66%,#a0522d 66%,#7a3f1f 100%);text-align:center;overflow-x:hidden}
+#scrTitle::before,#scrTitle::after{content:"";position:absolute;top:calc(var(--u)*14);left:0;width:calc(var(--u)*46);height:calc(var(--u)*10);background:#fff;box-shadow:calc(var(--u)*8) calc(var(--u)*-6) 0 #fff,calc(var(--u)*-6) calc(var(--u)*5) 0 #fff;opacity:.9;animation:drift 38s linear infinite}
+#scrTitle::after{top:calc(var(--u)*46);animation-duration:55s;animation-delay:-20s;transform:scale(.7)}
+@keyframes drift{from{left:-20%}to{left:110%}}
+#scrTitle>*{position:relative;z-index:1}
+#logo{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:calc(var(--u)*2) 0 calc(var(--u)*3)}
+#logo span{font-size:calc(var(--u)*24);font-weight:900;text-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #000,calc(var(--u)*-1) calc(var(--u)*-1) 0 #000,calc(var(--u)*1) calc(var(--u)*-1) 0 #000,calc(var(--u)*-1) calc(var(--u)*1) 0 #000;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(calc(var(--u)*-3))}}
+.chars{display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--u)*14);margin:calc(var(--u)*2) 0}
+.chars img{image-rendering:pixelated;animation:hop 1s steps(2) infinite}
+.chars img:nth-child(2){animation-delay:.3s}.chars img:nth-child(3){animation-delay:.6s}
+@keyframes hop{50%{transform:translateY(calc(var(--u)*-4))}}
+.tag{display:inline-block;background:#000a;color:#ffcd75;padding:calc(var(--u)*1.5) calc(var(--u)*5);border-radius:calc(var(--u)*6);font-size:calc(var(--u)*7)}
+#scrMap{background:linear-gradient(#14123a,#1f1b52)}
+.world{background:#ffffff0d;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*4);border-left:calc(var(--u)*3) solid var(--wc,#fff)}
+.node{border-width:calc(var(--u)*1.5);background:var(--nc,#ffcd75)}
+.node.done{box-shadow:0 0 0 calc(var(--u)*1.5) #ffcd75,calc(var(--u)*2) calc(var(--u)*2) 0 #000}
+.node:not(.lock):not(:disabled){animation:pulse 1.8s ease-in-out infinite}
+.node.done{animation:none!important}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#pbar{height:calc(var(--u)*5);background:#000;border:calc(var(--u)*1) solid #000;margin:calc(var(--u)*2) 0 calc(var(--u)*4);border-radius:calc(var(--u)*3);overflow:hidden}
+#pbar i{display:block;height:100%;background:linear-gradient(90deg,#7dffb0,#ffcd75);transition:width .5s}
+#pauseScr{background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
 </style>
 </head>
 <body>
 <div id="rot">📱 請把手機/平板橫過來玩，畫面會更大！</div>
 <div id="app"><div id="wrap">
   <canvas id="cv" width="960" height="544"></canvas>
-  <div id="hud2" class="hidden"><button class="sm alt" id="exitBtn">地圖</button><button class="sm" id="muteBtn">🔊</button></div>
+  <div id="hud2" class="hidden"><button class="sm alt" id="pauseBtn">⏸</button><button class="sm alt" id="exitBtn">地圖</button><button class="sm" id="muteBtn">🔊</button></div>
   <div id="touch" class="hidden">
     <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button>
     <button data-k="run">衝</button><button data-k="jump">跳</button>
@@ -80,9 +114,15 @@ table{border-collapse:collapse;width:100%}
     <div id="qtitle"></div><div id="qtext"></div><div id="qopts"></div><div id="qmsg"></div><div id="qact"></div>
   </div></div>
 
+  <div id="pauseScr" class="screen hidden"><h1>⏸ 暫停</h1>
+    <div class="row"><button id="resumeBtn">▶ 繼續</button><button class="alt" id="pauseMap">回地圖</button></div>
+    <div class="tag">Esc / P 也可以暫停與繼續</div></div>
+
   <!-- 標題 -->
   <div id="scrTitle" class="screen">
-    <h1>標點符號大冒險</h1>
+    <div id="logo"></div>
+    <div class="chars"><img id="tHero" alt=""><img id="tBug" alt=""><img id="tWm" alt=""></div>
+    <div class="row" style="margin:0 0 calc(var(--u)*4)"><span class="tag">小學高年級 ‧ 7 個世界 + 魔王城 ‧ 學好全形標點</span></div>
     <div class="card" style="font-size:calc(var(--u)*8)">
       「文字王國」的標點符號被<b style="color:#ff8fa3">亂碼魔王</b>打散，藏在七個世界裡！<br>
       小書僮帶著筆帽出發，收回標點、讓句子恢復通順吧。<br>
@@ -96,8 +136,9 @@ table{border-collapse:collapse;width:100%}
 
   <!-- 世界地圖 -->
   <div id="scrMap" class="screen hidden">
-    <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">世界地圖　總分 <span id="mapScore">0</span></h2>
+    <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">世界地圖　總分 <span id="mapScore">0</span>　<span class="star">★<span id="mapStars">0</span>/66</span></h2>
       <span><button class="sm alt" id="bCodex2">標點圖鑑</button> <button class="sm alt" id="bFinal">結算</button> <button class="sm" id="bTitle">標題</button></span></div>
+    <div id="pbar"><i id="pfill" style="width:0"></i></div>
     <div id="mapBody"></div>
   </div>
 
@@ -393,6 +434,7 @@ function mkTiles(T,castle){
  t.stone=mk(x=>{R(x,0,0,16,16,'#8a8aa0');R(x,0,0,16,2,'#c0c0d8');R(x,0,14,16,2,'#505068');R(x,7,0,2,16,'#707088')});
  t.pt=mk(x=>{R(x,0,2,16,14,'#2aa84a');R(x,0,2,16,2,'#7aff9a');R(x,0,12,16,4,'#1a7a34');R(x,0,0,16,2,'#000');R(x,0,15,16,1,'#000')});
  t.pb=mk(x=>{R(x,1,0,14,16,'#2aa84a');R(x,3,0,3,16,'#7aff9a');R(x,11,0,3,16,'#1a7a34');R(x,0,0,1,16,'#000');R(x,15,0,1,16,'#000')});
+ t.brickCol=brick;
  return t;
 }
 
@@ -472,7 +514,7 @@ function moveY(e,dy,bump){e.y+=dy;const l=Math.floor(e.x/TILE),r=Math.floor((e.x
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 /* ---------- 8. 遊戲主邏輯 ---------- */
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d');let SC=2;   // SC：依螢幕解析度調整的畫質倍率
 const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{}};   // 進度只存在記憶體
 let S=null,mode='menu',TL=null,deck=null,Q=null;
 const K={left:0,right:0,jump:0,run:0,down:0};
@@ -485,7 +527,9 @@ function startLevel(n){
  const L=LEVELS[n];lv=buildLevel(L);TL=mkTiles(lv.theme,L.castle);deck=makeDeck(L);
  S={n,L,p:{x:lv.spawn.x,y:lv.spawn.y,w:10,h:14,vx:0,vy:0,face:1,onGround:false,coy:0,inv:0,pen:0,hitX:false},
   cam:0,hearts:3,score:0,coins:0,combo:0,hint:0,retry:0,right:0,total:0,phase:'play',t:0,jb:0,db:0,bump:{},texts:[],parts:[],
-  cp:{x:lv.spawn.x,y:lv.spawn.y},flagY:0,bossDead:false,busy:false,fire:0};
+  cp:{x:lv.spawn.x,y:lv.spawn.y},flagY:0,bossDead:false,busy:false,fire:0,shake:0,paused:false};
+ lv.enemies.forEach(e=>{if(e.t==='wm')e.q=drawQ(deck,['fix'])});   // 錯字怪先抽好題目，頭上才能顯示它用錯的標點
+ $('pauseScr').classList.add('hidden');
  showOnly(null);$('hud2').classList.remove('hidden');
  if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches)$('touch').classList.remove('hidden');
  mode='play';AU.init();AU.music(L.castle?'castle':'field');
@@ -494,7 +538,7 @@ function startLevel(n){
 }
 function hurt(msg){
  const s=S,p=s.p;if(p.inv>0||p.pen>0||s.phase!=='play')return;
- s.hearts--;s.combo=0;p.inv=100;p.vy=-4;p.vx=-p.face*1.5;AU.sfx('hurt');
+ s.hearts--;s.combo=0;p.inv=100;p.vy=-4;p.vx=-p.face*1.5;s.shake=8;AU.sfx('hurt');
  if(msg)toast(msg,1400);
  if(s.hearts<=0){respawn();s.hearts=3;toast('再挑戰一次！從檢查點重新出發',2200)}
 }
@@ -504,6 +548,7 @@ function addScore(n,x,y){S.score+=n;if(x!==undefined)addText(x,y,'+'+n,'#ffcd75'
 
 function onBump(c,r){
  const ch=lv.g[r][c];AU.sfx('bump');S.bump[c+','+r]=8;
+ const dc=ch==='b'?TL.brickCol:'#ffe27a';for(let i=0;i<(ch==='b'?6:4);i++)S.parts.push({x:c*TILE+4+Math.random()*8,y:r*TILE+12,vx:(Math.random()-.5)*2.4,vy:-1-Math.random()*2.5,life:28,col:dc});
  if(ch==='?')openBlockQuiz(c,r);
  else if(ch==='_')openBridgeQuiz(c,r);
  else if(ch==='H'){lv.g[r][c]='u';const type=['star','mush','pen'][Math.floor(Math.random()*3)];lv.items.push({t:type,x:c*TILE+2,y:(r-1)*TILE,w:12,h:12,got:false});AU.sfx('item')}
@@ -568,9 +613,9 @@ function updateEnemies(){
    if(stomp){
     AU.sfx('stomp');p.vy=-4.5;
     if(e.t==='bug'){e.alive=false;addScore(100,e.x,e.y-8);S.combo=Math.max(S.combo,0)}
-    else if(e.t==='wm'){e.alive=false;p.vy=-3;const q=drawQ(deck,['fix']);startQuiz(q,'💢 錯字怪：幫牠把標點改對！',res=>addScore(res.allFirst?300:50,e.x,e.y-8))}
+    else if(e.t==='wm'){e.alive=false;p.vy=-3;const q=e.q||drawQ(deck,['fix']);startQuiz(q,'💢 錯字怪：幫牠把標點改對！',res=>addScore(res.allFirst?300:50,e.x,e.y-8))}
     else if(e.t==='boss'&&e.invul<=0){
-     e.invul=140;const seg=e.maxhp-e.hp;AU.sfx('boss');
+     e.invul=140;s.shake=12;const seg=e.maxhp-e.hp;AU.sfx('boss');
      const q=lv.L.final?ESSAY[seg]:drawQ(deck,['fill'],q=>q.a.length>=2);
      startQuiz(q,lv.L.final?`👹 亂碼魔王的作文（第${seg+1}段）`:'👹 魔王題目：答對才能打倒牠！',res=>{
       if(res.allFirst){e.hp--;e.flash=40;addScore(300,e.x,e.y-8);
@@ -629,7 +674,6 @@ function drawLevel(){
  if(lv.cp){const x=lv.cp.x-cam+4,y=lv.cp.y+2;ctx.fillStyle='#ccc';ctx.fillRect(x,y-4,2,18);ctx.fillStyle=S.cp.x===lv.cp.x?'#38b764':'#b13e53';ctx.fillRect(x+2,y-4,10,6)}
  // 終點旗桿與城堡
  const fx=lv.flagCol*TILE-cam;ctx.fillStyle='#e8e8f0';ctx.fillRect(fx+7,GROUND*TILE-9*TILE,2,9*TILE);ctx.fillStyle='#ffcd75';ctx.beginPath();ctx.arc(fx+8,GROUND*TILE-9*TILE-2,3,0,7);ctx.fill();
- const fy=S.phase==='play'||S.phase==='slide'&&false?GROUND*TILE-9*TILE+6:Math.max(GROUND*TILE-9*TILE+6,S.flagY-6);
  const cy=(S.phase==='play'||S.phase==='idle')?GROUND*TILE-9*TILE+6:clamp(S.flagY-4,GROUND*TILE-9*TILE+6,GROUND*TILE-22);
  ctx.fillStyle=(lv.arena&&!S.bossDead)?'#777':'#ff4a6a';ctx.beginPath();ctx.moveTo(fx+7,cy);ctx.lineTo(fx-9,cy+6);ctx.lineTo(fx+7,cy+12);ctx.fill();
  ctx.fillStyle='#8a5a3a';ctx.fillRect(fx+44,GROUND*TILE-40,40,40);ctx.fillStyle='#6a3a22';ctx.fillRect(fx+58,GROUND*TILE-20,12,20);for(let i=0;i<3;i++){ctx.fillStyle='#8a5a3a';ctx.fillRect(fx+44+i*14,GROUND*TILE-46,8,6)}
@@ -645,7 +689,9 @@ function drawLevel(){
  // 敵人
  for(const e of lv.enemies){if(!e.alive)continue;const x=e.x-cam,fr=Math.floor(S.t/10)%2;
   if(e.t==='bug')ctx.drawImage(BUG[fr],x,e.y);
-  else if(e.t==='wm'){ctx.drawImage(WM[fr],x,e.y);const q=BANK[lv.L.w]&&'';txt('？',x+7,e.y-12,9,'#ffcd75','center');}
+  else if(e.t==='wm'){ctx.drawImage(WM[fr],x,e.y);const m=e.q&&e.q.t.match(/【(.+?)】/),wc=m?m[1]:'？';
+   ctx.fillStyle='#000';ctx.fillRect(x+1,e.y-17,14,13);ctx.fillStyle='#fff';ctx.fillRect(x+2,e.y-16,12,11);ctx.fillRect(x+6,e.y-4,4,3);ctx.fillStyle='#000';ctx.fillRect(x+7,e.y-3,2,1);
+   txt(wc,x+8,e.y-10,wc.length>1?6:10,'#d62a4a','center',false)}
   else if(e.t==='boss')drawBoss(e,x);}
  // 玩家
  const p=S.p;if(!(p.inv>0&&S.t%6<3)){const spr=!p.onGround?HERO.jump:Math.abs(p.vx)>.3?(Math.floor(S.t/6)%2?HERO.runA:HERO.runB):HERO.stand;
@@ -664,6 +710,7 @@ function drawBoss(e,x){
  txt('亂碼魔王',x+14,y-16,8,'#ff8fa3','center');for(let i=0;i<e.maxhp;i++)heart(x+2+i*9,y-30,i<e.hp);
 }
 function drawHUD(){
+ ctx.fillStyle='rgba(10,8,30,.6)';ctx.fillRect(0,0,VW,22);ctx.fillStyle='#ffcd75';ctx.fillRect(0,22,VW,1);ctx.fillStyle='rgba(10,8,30,.5)';ctx.fillRect(0,24,172,14);
  for(let i=0;i<3;i++)heart(6+i*17,6,i<S.hearts);
  txt('分數 '+(S.score+0),140,13,10,'#fff','left');txt('金幣 '+S.coins,240,13,10,'#ffcd75','left');
  txt('關卡 '+S.L.id,320,13,10,'#8fd3ff','left');
@@ -673,8 +720,9 @@ function drawHUD(){
  if(S.combo>1)txt('連對 x'+S.combo,VW-8,48,10,'#ff8fa3','right');
 }
 function render(){
- ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,VW,VH);
- drawBG(S.cam);drawLevel();drawHUD();
+ ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,VW,VH);
+ ctx.save();if(S.shake>0){S.shake--;ctx.translate((Math.random()-.5)*S.shake*.7,(Math.random()-.5)*S.shake*.7)}
+ drawBG(S.cam);drawLevel();ctx.restore();drawHUD();
 }
 
 /* ---------- 10. 題目 UI（嵌在關卡中的答題面板） ---------- */
@@ -751,14 +799,14 @@ function showOnly(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id))
  const inGame=id===null;$('hud2').classList.toggle('hidden',!inGame);if(!inGame)$('touch').classList.add('hidden')}
 function toMap(){mode='menu';S=null;AU.stop();buildMap();showOnly('scrMap')}
 function buildMap(){
- $('mapScore').textContent=totalScore();const body=$('mapBody');body.innerHTML='';
+ $('mapScore').textContent=totalScore();const sv=Object.values(G.stars).reduce((a,b)=>a+b,0);$('mapStars').textContent=sv;$('pfill').style.width=(sv/66*100)+'%';const body=$('mapBody');body.innerHTML='';
  for(let w=1;w<=8;w++){
-  const row=document.createElement('div');row.className='world';
+  const row=document.createElement('div');row.className='world';row.style.setProperty('--wc',WORLDS[w].t.top);
   const nm=document.createElement('div');nm.className='wn';nm.textContent='世界'+w+'　'+WORLDS[w].name;row.appendChild(nm);
   LEVELS.filter(l=>l.w===w).forEach((l,i)=>{
    if(i)row.appendChild(Object.assign(document.createElement('div'),{className:'link'}));
-   const b=document.createElement('button');b.className='node'+(l.n>G.unlocked?' lock':'')+(l.castle?' alt':'');
-   const st=G.stars[l.id]||0;b.innerHTML=(l.castle?'🏰':l.id)+'<br>'+(l.n>G.unlocked?'🔒':'★'.repeat(st)+'☆'.repeat(3-st));
+   const b=document.createElement('button');const st=G.stars[l.id]||0;
+   b.className='node'+(l.n>G.unlocked?' lock':'')+(st?' done':'');b.style.setProperty('--nc',l.castle?'#ff8fa3':WORLDS[w].t.top);b.style.color='#000';b.innerHTML=(l.castle?'🏰':l.id)+'<br>'+(l.n>G.unlocked?'🔒':'★'.repeat(st)+'☆'.repeat(3-st));
    b.disabled=l.n>G.unlocked;b.onclick=()=>startLevel(l.n);row.appendChild(b)});
   body.appendChild(row);
  }
@@ -813,7 +861,7 @@ async function board(){
  const tb=$('board');
  try{const r=await fetch('/api/scores');if(!r.ok)throw 0;const d=await r.json();tb.innerHTML='';
   if(!d.length){tb.innerHTML='<tr><td>還沒有紀錄，來當第一名！</td></tr>';return}
-  d.slice(0,10).forEach((s,i)=>{const tr=tb.insertRow();tr.insertCell().textContent=i+1;tr.insertCell().textContent=s.name;const c=tr.insertCell();c.textContent=s.score;c.style.textAlign='right'})}
+  d.slice(0,10).forEach((s,i)=>{const tr=tb.insertRow();tr.insertCell().textContent=['🥇','🥈','🥉'][i]||(i+1);tr.insertCell().textContent=s.name;const c=tr.insertCell();c.textContent=s.score;c.style.textAlign='right'})}
  catch(e){tb.innerHTML='<tr><td>排行榜暫時無法載入（離線時不影響遊玩）</td></tr>'}
 }
 async function submitScore(){
@@ -824,7 +872,10 @@ async function submitScore(){
 
 /* ---------- 輸入與主迴圈 ---------- */
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',ShiftLeft:'run',ShiftRight:'run',KeyX:'run',ArrowDown:'down',KeyS:'down'};
+function setPause(on){if(!S||mode!=='play')return;S.paused=on;Object.keys(K).forEach(k=>K[k]=0);$('pauseScr').classList.toggle('hidden',!on);$('pauseBtn').textContent=on?'▶':'⏸'}
 addEventListener('keydown',e=>{
+ if((e.code==='Escape'||e.code==='KeyP')&&mode==='play'&&S){setPause(!S.paused);return}
+ if(S&&S.paused)return;
  if(mode==='quiz'){const n=parseInt(e.key);if(n>=1&&n<=9){const b=$('qopts').children[n-1];if(b&&!b.disabled)b.click()}if(e.key==='Enter'){const a=$('qact').lastChild;if(a&&!a.disabled)a.click()}return}
  const k=KEYMAP[e.code];if(!k||mode!=='play')return;e.preventDefault();
  if(k==='jump'&&!K.jump)S.jb=8;if(k==='down'&&!K.down)S.db=8;K[k]=1});
@@ -834,12 +885,19 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
  const off=e=>{e.preventDefault();K[k]=0};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
 addEventListener('blur',()=>Object.keys(K).forEach(k=>K[k]=0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});   // 切到別的分頁自動暫停
+$('pauseBtn').onclick=()=>setPause(!(S&&S.paused));$('resumeBtn').onclick=()=>setPause(false);
+$('pauseMap').onclick=()=>{$('pauseScr').classList.add('hidden');if(Q)closeQuizSilently();toMap()};
+// 標題畫面：彩色跳動的標題與角色
+'標點符號大冒險'.split('').forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.color=['#ffcd75','#ff8fa3','#7dffb0','#8fd3ff','#ffcd75','#ff8fa3','#7dffb0'][i];s.style.animationDelay=(i*.12)+'s';$('logo').appendChild(s)});
+[['tHero',HERO.stand,36],['tBug',BUG[0],36],['tWm',WM[0],32]].forEach(([id,c,w])=>{const im=$(id);im.src=c.toDataURL();im.style.width='calc(var(--u)*'+w+')'});
 
 let last=0,acc=0;const STEP=1000/60;                     // 固定時間步長
 function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;acc+=Math.min(100,ts-last);last=ts;
- while(acc>=STEP){if(mode==='play'&&S)update();acc-=STEP}
+ while(acc>=STEP){if(mode==='play'&&S&&!S.paused)update();acc-=STEP}
  if((mode==='play'||mode==='quiz')&&S)render()}
-function setU(){const w=$('wrap').getBoundingClientRect().width;document.documentElement.style.setProperty('--u',(w/480)+'px')}
+function setU(){const w=$('wrap').getBoundingClientRect().width;document.documentElement.style.setProperty('--u',(w/480)+'px');
+ const sc=clamp(Math.ceil(w*(window.devicePixelRatio||1)/VW),2,4);if(sc!==SC||cv.width!==VW*sc){SC=sc;cv.width=VW*SC;cv.height=VH*SC}}
 addEventListener('resize',setU);setU();
 
 $('bStart').onclick=()=>{AU.init();G.name=$('name').value.trim()||'無名勇者';toMap()};

@@ -4,9 +4,11 @@ const json = (d, s = 200) =>
 
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare(
-    "SELECT name, score, created_at FROM scores ORDER BY score DESC, created_at ASC LIMIT 20"
+    "SELECT name, MAX(score) AS score FROM scores GROUP BY name ORDER BY score DESC LIMIT 20"
   ).all();
-  return json(results);
+  const res = json(results);
+  res.headers.set("cache-control", "public, max-age=10");
+  return res;
 }
 
 export async function onRequestPost({ request, env }) {
