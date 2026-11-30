@@ -15,3 +15,16 @@ CREATE TABLE IF NOT EXISTS answer_stats (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (name, punct)
 );
+
+-- 老師帳號：第一次進入老師頁面的人設定密碼（只存雜湊，不存明碼）
+CREATE TABLE IF NOT EXISTS teacher_auth (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  fails INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS teacher_sessions (
+  token TEXT PRIMARY KEY,
+  expires INTEGER NOT NULL
+);

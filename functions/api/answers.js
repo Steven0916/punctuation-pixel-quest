@@ -1,5 +1,6 @@
-// 作答紀錄：POST 上傳每個標點的答對/答錯次數；GET 回傳全部資料給老師頁面
-// 若在 Cloudflare 設定了 TEACHER_KEY（wrangler pages secret put TEACHER_KEY），GET 需要帶 x-teacher-key。
+// 作答紀錄：POST 上傳每個標點的答對/答錯次數（學生遊戲用）；GET 回傳全部資料（需老師登入 token）
+import { authed } from "../_lib/auth.js";
+
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
@@ -27,7 +28,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (env.TEACHER_KEY && request.headers.get("x-teacher-key") !== env.TEACHER_KEY) return json({ error: "forbidden" }, 403);
+  if (!(await authed(env, request))) return json({ error: "unauthorized" }, 401);
   const { results } = await env.DB.prepare(
     "SELECT name, punct, ok, ng, updated_at FROM answer_stats ORDER BY updated_at DESC LIMIT 5000"
   ).all();

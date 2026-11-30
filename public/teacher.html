@@ -17,33 +17,57 @@ th{color:#c9d3ff;font-weight:700;font-size:.9rem}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:12px;background:#000;border-radius:6px;overflow:hidden;min-width:90px}
 .bar i{display:block;height:100%}
-button,input{font:inherit;padding:6px 12px;border:3px solid #000}
+button,input{font:inherit;padding:8px 12px;border:3px solid #000}
+input{display:block;width:100%;max-width:320px;margin:6px 0}
 button{background:var(--hi);font-weight:900;cursor:pointer}
+button.alt{background:#8fd3ff}
 a{color:#8fd3ff}
 .muted{color:#aab4e8;font-size:.9rem}
+.msg{min-height:1.6em;font-weight:700}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
 .tag{display:inline-block;background:#000a;padding:2px 10px;border-radius:99px;margin:2px;font-size:.9rem}
 tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
 .big{font-size:1.4rem;font-weight:900;color:var(--hi)}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>.card{flex:1;min-width:180px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<h1>👩‍🏫 老師頁面　標點符號大冒險</h1>
-<div class="muted">這裡顯示所有學生的作答紀錄（每個標點答對／答錯幾次）。資料每關結束時自動上傳。<a href="/">← 回遊戲</a></div>
+<div class="top"><h1>👩‍🏫 老師頁面　標點符號大冒險</h1><span><a href="/">← 回遊戲</a></span></div>
 
-<div id="auth" class="card" style="display:none">
-  <h2>需要老師密碼</h2>
-  <input id="key" type="password" placeholder="老師密碼"> <button id="go">進入</button>
-  <div id="authMsg" class="muted"></div>
+<!-- 第一次使用：註冊老師密碼 -->
+<div id="vSetup" class="card" style="display:none">
+  <h2>第一次使用：請設定老師密碼</h2>
+  <div class="muted">第一位進入這個頁面的人可以設定密碼，之後都用這個密碼登入。請現在就設定，並記住它。</div>
+  <input id="p1" type="password" placeholder="設定密碼（至少 6 個字元）" autocomplete="new-password">
+  <input id="p2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password">
+  <button id="bReg">設定密碼並進入</button>
+  <div id="mSetup" class="msg"></div>
+</div>
+
+<!-- 登入 -->
+<div id="vLogin" class="card" style="display:none">
+  <h2>老師登入</h2>
+  <input id="lp" type="password" placeholder="老師密碼" autocomplete="current-password">
+  <button id="bLogin">登入</button>
+  <div id="mLogin" class="msg"></div>
+  <div class="muted">忘記密碼？請由管理遊戲網站的人重設（見 README）。</div>
 </div>
 
 <div id="main" style="display:none">
+  <div class="muted">這裡顯示所有學生的作答紀錄（每個標點答對／答錯幾次），每關結束時自動上傳。
+    <button class="alt" id="bOut" style="padding:2px 10px">登出</button> <button class="alt" id="bPw" style="padding:2px 10px">改密碼</button></div>
+  <div id="vPw" class="card" style="display:none">
+    <h2>修改密碼</h2>
+    <input id="op" type="password" placeholder="目前的密碼" autocomplete="current-password">
+    <input id="np" type="password" placeholder="新密碼（至少 6 個字元）" autocomplete="new-password">
+    <button id="bChange">修改</button><div id="mPw" class="msg"></div>
+  </div>
+
   <div class="row" style="margin-top:14px">
     <div class="card"><div class="muted">學生人數</div><div class="big" id="kPlayers">-</div></div>
     <div class="card"><div class="muted">總作答次數</div><div class="big" id="kTotal">-</div></div>
     <div class="card"><div class="muted">全班正確率</div><div class="big" id="kAcc">-</div></div>
   </div>
-
   <div class="card"><h2>最需要加強的標點（依答對率由低到高）</h2><div id="weak"></div></div>
   <div class="card"><h2 id="tblTitle">各標點答對率</h2>
     <table><thead><tr><th>標點</th><th>名稱</th><th style="width:35%">答對率</th><th class="n">答對</th><th class="n">答錯</th></tr></thead><tbody id="byP"></tbody></table>
@@ -56,10 +80,55 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
 const NAMES={'，':'逗號','。':'句號','、':'頓號','；':'分號','：':'冒號','？':'問號','！':'驚嘆號','「」':'引號','『』':'雙引號','……':'刪節號','——':'破折號','（）':'括號','《》':'書名號','〈〉':'篇名號'};
 const ORDER=Object.keys(NAMES);
 const $=id=>document.getElementById(id);
-let rows=[],who=null;
+let rows=[],who=null,token='';
+try{token=sessionStorage.getItem('tt')||''}catch(e){}
+const show=v=>['vSetup','vLogin','main'].forEach(x=>$(x).style.display=x===v?'':'none');
+const msg=(id,t,c)=>{$(id).textContent=t;$(id).className='msg '+(c||'')};
+async function api(body){
+  const r=await fetch('/api/teacher',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  return {s:r.status,d:await r.json().catch(()=>({}))};
+}
+function gotToken(t){token=t;try{sessionStorage.setItem('tt',t)}catch(e){}}
+async function boot(){
+  let st;try{st=await (await fetch('/api/teacher',{headers:token?{'x-teacher-token':token}:{}})).json()}catch(e){show('vLogin');msg('mLogin','連不上伺服器','bad');return}
+  if(!st.registered){show('vSetup');return}
+  if(st.authed){await loadData();return}
+  token='';show('vLogin');
+}
+$('bReg').onclick=async()=>{
+  const a=$('p1').value,b=$('p2').value;
+  if(a.length<6)return msg('mSetup','密碼至少要 6 個字元','bad');
+  if(a!==b)return msg('mSetup','兩次輸入的密碼不一樣','bad');
+  const r=await api({action:'register',password:a});
+  if(r.s===201){gotToken(r.d.token);$('p1').value=$('p2').value='';await loadData()}
+  else if(r.s===409){msg('mSetup','已經有人設定過密碼了，請改用登入。','bad');setTimeout(boot,1200)}
+  else msg('mSetup','設定失敗，請再試一次','bad');
+};
+$('bLogin').onclick=async()=>{
+  const r=await api({action:'login',password:$('lp').value});
+  if(r.s===200){gotToken(r.d.token);$('lp').value='';await loadData()}
+  else if(r.s===429)msg('mLogin','錯誤次數太多，請 '+r.d.wait+' 秒後再試','bad');
+  else msg('mLogin','密碼不對','bad');
+};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('bLogin').click()};
+$('bOut').onclick=()=>{token='';try{sessionStorage.removeItem('tt')}catch(e){}show('vLogin')};
+$('bPw').onclick=()=>{$('vPw').style.display=$('vPw').style.display?'':'none'};
+$('bChange').onclick=async()=>{
+  const r=await api({action:'change',password:$('op').value,newPassword:$('np').value});
+  if(r.s===200){gotToken(r.d.token);$('op').value=$('np').value='';msg('mPw','密碼已修改 ✔','ok')}
+  else if(r.s===400)msg('mPw','新密碼至少要 6 個字元','bad');
+  else if(r.s===429)msg('mPw','錯誤次數太多，請稍後再試','bad');
+  else msg('mPw','目前的密碼不對','bad');
+};
+async function loadData(){
+  const r=await fetch('/api/answers',{headers:{'x-teacher-token':token}});
+  if(r.status===401){token='';show('vLogin');return}
+  rows=await r.json();show('main');render();
+}
+
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const col=p=>p===null?'#888':p>=80?'#7dffb0':p>=60?'#ffcd75':'#ff8fa3';
-function bar(p){return `<div class="bar"><i style="width:${p||0}%;background:${col(p)}"></i></div>`}
+const bar=p=>`<div class="bar"><i style="width:${p||0}%;background:${col(p)}"></i></div>`;
 function agg(list,keyf){const m={};list.forEach(r=>{const k=keyf(r),x=m[k]||(m[k]={ok:0,ng:0,t:''});x.ok+=r.ok;x.ng+=r.ng;if(r.updated_at>x.t)x.t=r.updated_at});return m}
 function td(txt,cls){const c=document.createElement('td');if(cls)c.className=cls;c.textContent=txt;return c}
 function render(){
@@ -77,16 +146,8 @@ function render(){
   Object.entries(byN).sort((a,b)=>b[1].t.localeCompare(a[1].t)).forEach(([n,x])=>{const p=pct(x.ok,x.ok+x.ng),tr=nb.insertRow();tr.className='click';tr.onclick=()=>{who=n;render();scrollTo(0,0)};
     tr.append(td(n));const c=tr.insertCell();c.innerHTML=bar(p)+`<span class="muted">${p}%</span>`;tr.append(td(x.ok+x.ng,'n'),td(x.t.slice(0,16)))});
 }
-async function load(){
-  const key=$('key').value||new URLSearchParams(location.search).get('key')||sessionStorage.getItem('tk')||'';
-  const r=await fetch('/api/answers',{headers:key?{'x-teacher-key':key}:{}});
-  if(r.status===403){$('auth').style.display='';$('main').style.display='none';if($('key').value)$('authMsg').textContent='密碼不對，請再試一次。';return}
-  if(!r.ok){$('authMsg').textContent='資料載入失敗';$('auth').style.display='';return}
-  try{if(key)sessionStorage.setItem('tk',key)}catch(e){}
-  rows=await r.json();$('auth').style.display='none';$('main').style.display='';render();
-}
-$('go').onclick=load;$('reset').onclick=()=>{who=null;render()};
-load();
+$('reset').onclick=()=>{who=null;render()};
+boot();
 </script>
 </body>
 </html>
