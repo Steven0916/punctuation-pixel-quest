@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老師頁面｜標點符號大冒險</title>
+<style>
+:root{--bg:#12102b;--card:#29366f;--hi:#ffcd75;--ok:#7dffb0;--bad:#ff8fa3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;padding:16px;max-width:980px;margin-inline:auto;line-height:1.6}
+h1{color:var(--hi);font-size:1.5rem;margin:.2em 0}
+h2{color:var(--hi);font-size:1.1rem;margin:0 0 8px}
+.card{background:var(--card);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:14px;margin:14px 0}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #0006}
+th{color:#c9d3ff;font-weight:700;font-size:.9rem}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:#000;border-radius:6px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%}
+button,input{font:inherit;padding:6px 12px;border:3px solid #000}
+button{background:var(--hi);font-weight:900;cursor:pointer}
+a{color:#8fd3ff}
+.muted{color:#aab4e8;font-size:.9rem}
+.tag{display:inline-block;background:#000a;padding:2px 10px;border-radius:99px;margin:2px;font-size:.9rem}
+tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
+.big{font-size:1.4rem;font-weight:900;color:var(--hi)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>.card{flex:1;min-width:180px;margin:0}
+</style>
+</head>
+<body>
+<h1>👩‍🏫 老師頁面　標點符號大冒險</h1>
+<div class="muted">這裡顯示所有學生的作答紀錄（每個標點答對／答錯幾次）。資料每關結束時自動上傳。<a href="/">← 回遊戲</a></div>
+
+<div id="auth" class="card" style="display:none">
+  <h2>需要老師密碼</h2>
+  <input id="key" type="password" placeholder="老師密碼"> <button id="go">進入</button>
+  <div id="authMsg" class="muted"></div>
+</div>
+
+<div id="main" style="display:none">
+  <div class="row" style="margin-top:14px">
+    <div class="card"><div class="muted">學生人數</div><div class="big" id="kPlayers">-</div></div>
+    <div class="card"><div class="muted">總作答次數</div><div class="big" id="kTotal">-</div></div>
+    <div class="card"><div class="muted">全班正確率</div><div class="big" id="kAcc">-</div></div>
+  </div>
+
+  <div class="card"><h2>最需要加強的標點（依答對率由低到高）</h2><div id="weak"></div></div>
+  <div class="card"><h2 id="tblTitle">各標點答對率</h2>
+    <table><thead><tr><th>標點</th><th>名稱</th><th style="width:35%">答對率</th><th class="n">答對</th><th class="n">答錯</th></tr></thead><tbody id="byP"></tbody></table>
+    <button id="reset" style="display:none;margin-top:10px">← 看全班</button></div>
+  <div class="card"><h2>學生列表（點一下看個人）</h2>
+    <table><thead><tr><th>名字</th><th style="width:35%">答對率</th><th class="n">作答次數</th><th>最近一次</th></tr></thead><tbody id="byN"></tbody></table></div>
+</div>
+
+<script>
+const NAMES={'，':'逗號','。':'句號','、':'頓號','；':'分號','：':'冒號','？':'問號','！':'驚嘆號','「」':'引號','『』':'雙引號','……':'刪節號','——':'破折號','（）':'括號','《》':'書名號','〈〉':'篇名號'};
+const ORDER=Object.keys(NAMES);
+const $=id=>document.getElementById(id);
+let rows=[],who=null;
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const col=p=>p===null?'#888':p>=80?'#7dffb0':p>=60?'#ffcd75':'#ff8fa3';
+function bar(p){return `<div class="bar"><i style="width:${p||0}%;background:${col(p)}"></i></div>`}
+function agg(list,keyf){const m={};list.forEach(r=>{const k=keyf(r),x=m[k]||(m[k]={ok:0,ng:0,t:''});x.ok+=r.ok;x.ng+=r.ng;if(r.updated_at>x.t)x.t=r.updated_at});return m}
+function td(txt,cls){const c=document.createElement('td');if(cls)c.className=cls;c.textContent=txt;return c}
+function render(){
+  const list=who?rows.filter(r=>r.name===who):rows;
+  const byP=agg(list,r=>r.punct),all=Object.values(byP).reduce((a,x)=>({ok:a.ok+x.ok,ng:a.ng+x.ng}),{ok:0,ng:0});
+  $('kPlayers').textContent=new Set(rows.map(r=>r.name)).size;$('kTotal').textContent=all.ok+all.ng;$('kAcc').textContent=all.ok+all.ng?pct(all.ok,all.ok+all.ng)+'%':'-';
+  $('tblTitle').textContent=who?`「${who}」各標點答對率`:'全班各標點答對率';$('reset').style.display=who?'':'none';
+  const tb=$('byP');tb.innerHTML='';
+  ORDER.forEach(k=>{const x=byP[k]||{ok:0,ng:0},p=pct(x.ok,x.ok+x.ng),tr=tb.insertRow();
+    tr.append(td(k),td(NAMES[k]));const c=tr.insertCell();c.innerHTML=p===null?'<span class="muted">尚無資料</span>':bar(p)+`<span class="muted">${p}%</span>`;tr.append(td(x.ok,'n'),td(x.ng,'n'))});
+  const weak=ORDER.map(k=>{const x=byP[k];return x&&x.ok+x.ng>=3?{k,p:pct(x.ok,x.ok+x.ng),n:x.ok+x.ng}:null}).filter(Boolean).sort((a,b)=>a.p-b.p).slice(0,4);
+  $('weak').innerHTML=weak.length?'':'<span class="muted">資料還不夠（每個標點至少要有 3 次作答）。</span>';
+  weak.forEach(w=>{const s=document.createElement('span');s.className='tag';s.textContent=`${w.k} ${NAMES[w.k]}　${w.p}%（${w.n}次）`;s.style.borderLeft='4px solid '+col(w.p);$('weak').appendChild(s)});
+  const byN=agg(rows,r=>r.name),nb=$('byN');nb.innerHTML='';
+  Object.entries(byN).sort((a,b)=>b[1].t.localeCompare(a[1].t)).forEach(([n,x])=>{const p=pct(x.ok,x.ok+x.ng),tr=nb.insertRow();tr.className='click';tr.onclick=()=>{who=n;render();scrollTo(0,0)};
+    tr.append(td(n));const c=tr.insertCell();c.innerHTML=bar(p)+`<span class="muted">${p}%</span>`;tr.append(td(x.ok+x.ng,'n'),td(x.t.slice(0,16)))});
+}
+async function load(){
+  const key=$('key').value||new URLSearchParams(location.search).get('key')||sessionStorage.getItem('tk')||'';
+  const r=await fetch('/api/answers',{headers:key?{'x-teacher-key':key}:{}});
+  if(r.status===403){$('auth').style.display='';$('main').style.display='none';if($('key').value)$('authMsg').textContent='密碼不對，請再試一次。';return}
+  if(!r.ok){$('authMsg').textContent='資料載入失敗';$('auth').style.display='';return}
+  try{if(key)sessionStorage.setItem('tk',key)}catch(e){}
+  rows=await r.json();$('auth').style.display='none';$('main').style.display='';render();
+}
+$('go').onclick=load;$('reset').onclick=()=>{who=null;render()};
+load();
+</script>
+</body>
+</html>

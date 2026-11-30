@@ -122,7 +122,7 @@ button.alt{background:linear-gradient(#cdeeff,#6cc0f5)}
   <div id="scrTitle" class="screen">
     <div id="logo"></div>
     <div class="chars"><img id="tHero" alt=""><img id="tBug" alt=""><img id="tWm" alt=""></div>
-    <div class="row" style="margin:0 0 calc(var(--u)*4)"><span class="tag">小學高年級 ‧ 7 個世界 + 魔王城 ‧ 學好全形標點</span></div>
+    <div class="row" style="margin:0 0 calc(var(--u)*4)"><span class="tag">小學高年級 ‧ 7 個世界 + 魔王城 ‧ 學好全形標點</span> <a class="tag" href="/teacher.html" style="text-decoration:none">👩‍🏫 老師頁面</a></div>
     <div class="card" style="font-size:calc(var(--u)*8)">
       「文字王國」的標點符號被<b style="color:#ff8fa3">亂碼魔王</b>打散，藏在七個世界裡！<br>
       小書僮帶著筆帽出發，收回標點、讓句子恢復通順吧。<br>
@@ -130,6 +130,10 @@ button.alt{background:linear-gradient(#cdeeff,#6cc0f5)}
       從下面頂「？」磚出題、踩「錯字怪」改錯字、頂「＿」磚搭橋、收集正確標點、衝旗桿過關。</span>
     </div>
     <div class="row"><input id="name" maxlength="12" placeholder="輸入你的名字" style="max-width:calc(var(--u)*140)"></div>
+    <div class="row" style="margin:0"><label>難度　<select id="diff" style="font:inherit;font-size:calc(var(--u)*8);padding:calc(var(--u)*2)">
+      <option value="easy">簡單（中年級）</option><option value="normal" selected>標準（高年級）</option><option value="hard">挑戰</option></select></label>
+      <label><input type="checkbox" id="chkSave" checked style="width:auto"> 把進度存在這台裝置</label>
+      <button class="sm" id="bClear">清除進度</button></div>
     <div class="row"><button id="bStart">▶ 開始冒險</button><button class="alt" id="bCodex1">標點圖鑑</button></div>
     <div class="card"><h2>🏆 全球排行榜</h2><table><tbody id="board"><tr><td>載入中…</td></tr></tbody></table></div>
   </div>
@@ -237,9 +241,11 @@ LEVELS.forEach((l,n)=>{l.n=n;l.id=l.castle?(l.w+'-城堡'):(l.w+'-'+(l.i+1))});
    P(世界,'片段1|片段2|…(正確順序)','解釋')                                          句子拼圖(水管小房間)
 -------------------------------------------------------------- */
 const BANK={1:[],2:[],3:[],4:[],5:[],6:[],7:[]};
-const F=(w,t,a,o,e)=>BANK[w].push({k:'fill',t,a:tokens(a),o:tokens(o),e});
-const X=(w,t,a,o,e)=>BANK[w].push({k:'fix',t,a:tokens(a),o:tokens(o),e});
-const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
+// d = 難度：1 簡單(中年級)、2 標準、3 挑戰（依空格數／片段數自動判斷）
+const dOf=n=>n<=1?1:n===2?2:3;
+const F=(w,t,a,o,e)=>{const A=tokens(a);BANK[w].push({k:'fill',t,a:A,o:tokens(o),e,d:dOf(A.length)})};
+const X=(w,t,a,o,e)=>{const A=tokens(a);BANK[w].push({k:'fix',t,a:A,o:tokens(o),e,d:A.length>1?3:2})};
+const P=(w,pieces,e)=>{const ps=pieces.split('|');BANK[w].push({k:'puzzle',pieces:ps,e,d:ps.length>=6?3:ps.length>=5?2:1})};
 { // 世界1
  const O='，。、？！';
  F(1,'小明背起書包＿跑向學校＿','，。',O,'第一個停頓要換氣，用逗號；整句話說完了，用句號。');
@@ -254,6 +260,21 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(1,'下課鐘響了【。】同學們衝向操場。','，',O,'「下課鐘響了」和「同學們衝向操場」是連在一起的一句話，中間用逗號。');
  P(1,'弟弟|在公園|放風箏|。','句子說完時，句號放在最後面。');
  P(1,'秋天到了|，|樹葉變黃了|。','前半句後面用逗號換氣，整句結束用句號。');
+ F(1,'星期天早上＿爸爸帶我去公園跑步＿','，。',O,'時間詞後面稍作停頓用逗號，整句說完用句號。');
+ F(1,'小狗看到主人回來＿高興地搖著尾巴＿','，。',O,'前半句是原因，後面接著說結果，中間用逗號。');
+ F(1,'天黑了＿街燈一盞一盞亮起來＿','，。',O,'短短的前半句後面用逗號，整句結束用句號。');
+ F(1,'考試結束後＿大家都鬆了一口氣＿','，。',O,'「考試結束後」是時間，後面要停頓，用逗號。');
+ F(1,'她一邊唱歌＿一邊整理房間＿','，。',O,'兩個同時進行的動作，中間用逗號分開。');
+ F(1,'夏天的夜晚＿我們在院子裡看星星＿','，。',O,'場景說完要換氣，用逗號；整句結束用句號。');
+ F(1,'每天早上＿我都會幫媽媽澆花＿','，。',O,'「每天早上」後面停頓用逗號。');
+ F(1,'因為下大雨＿所以比賽延期了＿','，。',O,'「因為……所以……」中間用逗號停頓。');
+ X(1,'春天來了【。】花兒都開了。','，',O,'「春天來了」和「花兒都開了」連在一起，中間用逗號。');
+ X(1,'老師走進教室【，】','。',O,'這句話已經說完，要用句號。');
+ X(1,'我們一起打掃教室【。】然後去吃午餐。','，',O,'「然後」接著前面的動作，句子還沒結束，用逗號。');
+ X(1,'他很用功【。】所以成績進步了。','，',O,'原因和結果在同一句，中間用逗號。');
+ P(1,'我們|在教室裡|讀書|。','句子說完時，句號放在最後面。');
+ P(1,'下課後|，|我|和同學|去打球|。','「下課後」後面要換氣，用逗號；句尾用句號。');
+ P(1,'天空|很藍|，|白雲|很白|。','兩個短句中間用逗號，句尾用句號。');
 }
 { // 世界2
  const O='，、。；';
@@ -271,6 +292,21 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(2,'我喜歡游泳【、】他喜歡爬山。','，',O,'兩邊都是完整的分句，不是詞語，要用逗號。');
  P(2,'蘋果|、|香蕉|、|西瓜|都很甜|。','並列的水果名稱之間用頓號，句子結束用句號。');
  P(2,'我喜歡|紅色|、|黃色|和|藍色|。','並列的顏色用頓號，最後一項前面用「和」。');
+ F(2,'操場上有籃球＿足球＿排球和躲避球。','、、',O,'並列的球類名稱用頓號分開。');
+ F(2,'我最喜歡的水果有芒果＿草莓＿西瓜和葡萄。','、、',O,'並列的水果用頓號，「和」前面不用。');
+ F(2,'爸爸＿媽媽＿姐姐和我一起去旅行。','、、',O,'並列的稱呼用頓號分開。');
+ F(2,'廚房裡有鍋子＿盤子＿碗和筷子。','、、',O,'並列的器具用頓號分開。');
+ F(2,'臺北＿臺中＿高雄都是大城市。','、、',O,'並列的地名用頓號分開。');
+ F(2,'牛＿羊＿豬都是常見的家畜。','、、',O,'並列的動物名稱用頓號分開。');
+ F(2,'桌上放著剪刀＿膠水＿尺和色紙。','、、',O,'一連串並列的文具名稱，用頓號隔開。');
+ F(2,'跑步＿游泳＿騎車都是很好的運動。','、、',O,'並列的動作名稱，也用頓號隔開。');
+ F(2,'公園裡的花有玫瑰＿百合＿鬱金香＿菊花。','、、、',O,'並列的花名用頓號，沒有「和」時每一項之間都用頓號。');
+ X(2,'爺爺【，】奶奶都住在鄉下。','、',O,'爺爺、奶奶是並列的稱呼，要用頓號。');
+ X(2,'小明【，】小華和小英是好朋友。','、',O,'小明、小華是並列的人名，要用頓號。');
+ X(2,'我們要帶雨傘【、】因為天氣不好。','，',O,'「因為天氣不好」是另一個分句，要用逗號停頓。');
+ X(2,'音樂課學了直笛【，】鋼琴和小提琴。','、',O,'直笛、鋼琴、小提琴是並列詞語，用頓號。');
+ P(2,'爸爸|、|媽媽|和|我|去旅行|。','並列的稱呼用頓號，最後一項前面用「和」。');
+ P(2,'書架上|有|故事書|、|字典|、|雜誌|。','並列的書籍種類之間用頓號。');
 }
 { // 世界3
  const O='？！。，';
@@ -289,6 +325,22 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(3,'你今天為什麼遲到了【！】','？',O,'在問原因的句子用問號，不是驚嘆號。');
  P(3,'你|喜歡|哪一種|運動|？','問別人問題時，句子最後用問號。');
  P(3,'哇|！|好漂亮的|煙火|！','感嘆詞和驚嘆的句子後面，都可以用驚嘆號。');
+ F(3,'你最喜歡哪一個季節＿','？',O,'「哪一個」是詢問，用問號。');
+ F(3,'哎呀＿我的鉛筆斷了＿','！！',O,'驚訝、著急的語氣，用驚嘆號。');
+ F(3,'明天要不要一起去游泳＿','？',O,'邀請對方回答「要不要」，是問句，用問號。');
+ F(3,'好冷啊＿快把窗戶關起來＿','！！',O,'感嘆和催促的語氣，用驚嘆號。');
+ F(3,'小華今天沒有來學校，因為他生病了＿','。',O,'說明原因的平穩敘述，用句號。');
+ F(3,'請問廁所在哪裡＿','？',O,'「在哪裡」是詢問，用問號。');
+ F(3,'救命啊＿有人掉進水裡了＿','！！',O,'緊急呼救的語氣，用驚嘆號。');
+ F(3,'你覺得這部電影好看嗎＿','？',O,'詢問對方意見，用問號。');
+ F(3,'恭喜你＿你得到了第一名＿','！！',O,'祝賀的熱烈語氣，用驚嘆號。');
+ F(3,'媽媽問我有沒有帶傘＿','。',O,'這是轉述別人問的話，不是直接發問，所以用句號。');
+ X(3,'這道題目你會嗎【。】','？',O,'有「嗎」的句子是問句，要用問號。');
+ X(3,'哇【，】這隻小狗好可愛【。】','！！',O,'驚嘆的語氣，開頭的感嘆詞和句子都用驚嘆號。');
+ X(3,'你吃過晚餐了嗎【！】','？',O,'是在詢問，用問號，不是驚嘆號。');
+ X(3,'我今天去圖書館借書【？】','。',O,'只是說明自己做了什麼，不是問句，用句號。');
+ P(3,'這本書|真有趣|！','表達強烈的感受，句尾用驚嘆號。');
+ P(3,'誰|知道|答案|是什麼|？','問別人問題，句尾用問號。');
 }
 { // 世界4
  const O='：「」『』，。！？';
@@ -306,6 +358,22 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(4,'他說：【"】我不去了。」','「',O,'引號要用全形的「」，不能用半形的 "。');
  P(4,'老師說|：|「|請翻開課本|。|」','冒號引出說話內容，引號框住話語，句號放在引號內。');
  P(4,'小明問|：|「|你吃飯了嗎|？|」','問句的問號放在引號裡面。');
+ F(4,'媽媽說＿「記得帶外套。」','：',O,'要引出媽媽說的話，用冒號。');
+ F(4,'老闆笑著說＿「歡迎光臨！」','：',O,'說話的動作後面用冒號，再接引號。');
+ F(4,'弟弟問：「今天晚餐吃什麼＿」','？',O,'引號裡面是問句，問號放在引號裡面。');
+ F(4,'「我最喜歡畫畫＿」小美說。','，',O,'引號句後面接「誰說的」，要把句號改成逗號。');
+ F(4,'老師說：＿明天不用帶便當。＿','「」',O,'老師說的話要用引號「」框起來。');
+ F(4,'他告訴我：＿我下週要搬家了。＿','「」',O,'別人說的話，用引號「」框起來。');
+ F(4,'姐姐說：「媽媽剛剛說＿等一下要出門＿。」','『』',O,'引號裡又引用別人的話，裡面那層用雙引號『』。');
+ F(4,'爺爺說＿「做人要誠實。」','：',O,'要引出爺爺說的話，用冒號。');
+ F(4,'「你好＿」我微笑著說。','，',O,'引號句後面接「我說」，句尾要改用逗號。');
+ F(4,'小明大叫：「著火了＿」','！',O,'引號裡是緊急的呼喊，用驚嘆號。');
+ X(4,'他說【，】「我肚子好餓。」','：',O,'引出說話內容時用冒號，不是逗號。');
+ X(4,'老師問【；】「誰願意上臺？」','：',O,'引出老師問的話，要用冒號。');
+ X(4,'媽媽說：【『】早點回家。【』】','「」',O,'第一層引號用「」，雙引號『』是引號裡面再引用才用的。');
+ P(4,'他說|：|「|我知道了|。|」','冒號引出話語，引號框住話語。');
+ P(4,'媽媽問|：|「|你寫完功課了嗎|？|」','問句的問號放在引號裡面。');
+ P(4,'「|我想去|圖書館|，|」|小明說|。','引號句後面接「誰說的」，引號裡用逗號，整句最後用句號。');
 }
 { // 世界5
  const O='，|。|；|——|、';
@@ -325,6 +393,20 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(5,'白天，大家忙著上課【。】晚上，大家回家休息。','；',O,'兩個大分句意思相連、內部有逗號，用分號連接，不要用句號切斷。');
  P(5,'夏天，天氣炎熱|；|冬天，天氣寒冷|。','分號連接兩個內部已有逗號的大分句。');
  P(5,'我找到了|——|失蹤的小貓|！','破折號用來補充說明。');
+ F(5,'今天早上，我吃了麵包＿中午，我吃了便當。','；',O,'兩個大分句內部都有逗號，中間用分號。');
+ F(5,'老師很嚴格，但是很關心學生＿同學們很敬愛他，也很感謝他。','；',O,'兩個內部有逗號的並列大分句，用分號連接。');
+ F(5,'冬天，天氣很冷＿春天，天氣漸漸變暖。','；',O,'兩個並列的大分句，各自已有逗號，用分號隔開。');
+ F(5,'大家都在等待＿等待那聲期待已久的鈴聲。','——',O,'破折號後面解釋「等待什麼」。');
+ F(5,'他唯一的缺點＿太愛睡覺。','——',O,'破折號後面補充說明缺點是什麼。');
+ F(5,'她轉過頭來＿原來是我最想念的姐姐。','——',O,'破折號表示語氣轉折或揭曉答案。');
+ F(5,'海邊的風很大，沙子很多＿山上的空氣很好，風景很美。','；',O,'兩個內部有逗號的對比大分句，用分號分開。');
+ F(5,'我們的班長＿小雅＿非常負責任。','——|——',O,'插入補充說明，前後各用一個破折號。');
+ F(5,'媽媽煮了一桌好菜＿全是我愛吃的。','——',O,'破折號用來補充說明前面的話。');
+ F(5,'他一進門，就大叫起來＿屋子裡全是水！','——',O,'破折號表示突然發現的轉折。');
+ X(5,'白天，大家都在工作【，】晚上，大家都在休息。','；',O,'兩個大分句內部已有逗號，中間要改用分號。');
+ X(5,'上課時，大家專心聽講【。】下課時，大家開心玩耍。','；',O,'兩個大分句意思相連，用分號連接，不要用句號切斷。');
+ P(5,'白天，天空很藍|；|晚上，星星很亮|。','分號連接兩個內部有逗號的大分句。');
+ P(5,'他終於到了|——|累得說不出話|。','破折號用來補充說明他到了以後的樣子。');
 }
 { // 世界6
  const O='……|（|）|。|，|：';
@@ -342,6 +424,20 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(6,'我的鄰居【(】陳爺爺）很親切。','（',O,'括號要用全形的「（）」，不能用半形的 ( )。');
  P(6,'爸爸|（|四十歲|）|是一位老師|。','括號裡的內容是補充說明，不影響原本句子的通順。');
  P(6,'他說|：|「|我……|」','說話吞吞吐吐時，用刪節號表示。');
+ F(6,'他緊張地說：「我、我不是故意＿」','……',O,'緊張、說不完整的話，用刪節號。');
+ F(6,'「那個＿」他不好意思地低下頭。','……',O,'不好意思、話說一半，用刪節號。');
+ F(6,'媽媽說：「要吃蔬菜、水果、堅果＿」','……',O,'列舉後省略其他項目，用刪節號。');
+ F(6,'小狗叫著：「汪、汪、汪＿」','……',O,'聲音一直持續下去，用刪節號表示。');
+ F(6,'陳老師＿國語老師＿今天要考試。','（）',O,'括號補充說明陳老師教什麼。');
+ F(6,'我的鄰居王伯伯＿七十歲＿身體很健康。','（）',O,'括號補充說明王伯伯的年紀。');
+ F(6,'阿里山＿位於嘉義＿的日出很有名。','（）',O,'括號補充說明阿里山在哪裡。');
+ F(6,'玉山＿臺灣最高峰＿海拔三千九百五十二公尺。','（）',O,'括號補充說明玉山是什麼。');
+ F(6,'她沉默了很久，最後才小聲地說：「對不起＿」','……',O,'話說得很輕、很遲疑，用刪節號。');
+ F(6,'我家養了貓＿小花＿和狗＿小黑＿。','（）（）',O,'兩處補充說明名字，各用一對括號。');
+ X(6,'我的同學【(】小傑）很會跑步。','（',O,'括號要用全形的「（）」。');
+ X(6,'她輕輕地說：「我、我【...】」','……',O,'要用全形的刪節號「……」，不要用三個半形點。');
+ P(6,'媽媽|（|四十五歲|）|是護理師|。','括號裡是補充說明，拿掉句子仍然通順。');
+ P(6,'她說|：|「|我、我|……|」','說話結結巴巴，用刪節號表示。');
 }
 { // 世界7
  const O='《|》|〈|〉|「|」|，';
@@ -360,6 +456,23 @@ const P=(w,pieces,e)=>BANK[w].push({k:'puzzle',pieces:pieces.split('|'),e});
  X(7,'這首詩的篇名是【《】春曉【》】。','〈〉',O,'一首詩是單篇作品，要用篇名號〈〉。');
  P(7,'我|讀完|《|愛的教育|》|了|。','書名要用書名號《》框起來。');
  P(7,'課文|〈|背影|〉|很感人|。','課文是單篇文章，用篇名號〈〉。');
+ F(7,'我最喜歡的漫畫是＿航海王＿。','《》',O,'整套漫畫的名稱，用書名號《》。');
+ F(7,'老師請我們背誦詩＿登鸛雀樓＿。','〈〉',O,'單首詩的篇名，用篇名號〈〉。');
+ F(7,'爸爸每天都看＿聯合報＿。','《》',O,'報紙的名稱，用書名號《》。');
+ F(7,'語文課學了一篇課文＿爺爺的手＿。','〈〉',O,'課文是單篇文章，用篇名號〈〉。');
+ F(7,'圖書館新進了一本＿愛麗絲夢遊仙境＿。','《》',O,'整本書的名稱，用書名號《》。');
+ F(7,'請大家朗讀這首詩＿春曉＿。','〈〉',O,'一首詩是單篇作品，用篇名號〈〉。');
+ F(7,'我在＿國語日報＿上讀到一篇文章＿我的家鄉＿。','《》〈〉',O,'報紙用書名號《》，單篇文章用篇名號〈〉。');
+ F(7,'老師說：「大家回家後，請讀＿安徒生童話＿。」','《》',O,'整本童話集，用書名號《》。');
+ F(7,'他寫的作文＿難忘的一天＿被貼在布告欄上。','〈〉',O,'作文題目是單篇文章，用篇名號〈〉。');
+ F(7,'姐姐借了＿哈利波特＿，我借了＿小王子＿。','《》《》',O,'兩本書的名稱，各自用書名號《》。');
+ F(7,'這個月的＿國語週刊＿很好看。','《》',O,'雜誌的名稱，用書名號《》。');
+ X(7,'我借了一本【〈】夏洛的網【〉】。','《》',O,'整本書要用書名號《》。');
+ X(7,'課文【《】背影【》】寫的是父親的愛。','〈〉',O,'課文是單篇文章，要用篇名號〈〉。');
+ X(7,'我每天看【〈】國語日報【〉】。','《》',O,'報紙要用書名號《》。');
+ X(7,'她朗讀了一首詩【《】靜夜思【》】。','〈〉',O,'一首詩是單篇作品，要用篇名號〈〉。');
+ P(7,'我|喜歡|《|小王子|》|這本書|。','書名要用書名號《》框起來。');
+ P(7,'這篇|〈|最後一片葉子|〉|很感人|。','單篇文章的篇名用〈〉。');
 }
 // 最終魔王：一整段作文（約 120 字），分三段，每踩一次魔王補一段
 const ESSAY_O='，|。|、|：|「|」|？|！|〈|〉|……|——';
@@ -396,13 +509,24 @@ const AU={ctx:null,mute:false,timer:null,step:0,track:'field',
   case'win':[523,659,784,659,784,1047,1319].forEach((f,i)=>this.tone(f,.16,'square',.05,i*.12));break;
   case'boss':this.tone(90,.5,'sawtooth',.08,0,45);this.tone(70,.5,'square',.05,.1,35);break;
  }},
- music(track){this.track=track;if(this.timer)return;const M={
-   field:{lead:[523,659,784,659,523,659,784,1047,880,784,659,784,523,0,659,0],bass:[131,131,196,196,175,175,196,196],ms:210},
-   castle:{lead:[330,0,392,370,330,0,294,0,262,0,311,294,262,0,247,0],bass:[82,82,98,98,87,87,98,98],ms:240}};
-  this.step=0;this.timer=setInterval(()=>{const m=M[this.track];if(!this.ctx||this.mute)return;const i=this.step++;
-   this.tone(m.lead[i%m.lead.length],.14,'square',.018);if(i%2===0)this.tone(m.bass[(i>>1)%m.bass.length],.28,'triangle',.05)},210)},
- stop(){clearInterval(this.timer);this.timer=null}
+ music(w,castle){const key=w+(castle?'c':'');if(this.timer&&this.key===key)return;this.stop();this.key=key;const m=makeTrack(w,castle);this.step=0;
+  this.timer=setInterval(()=>{if(!this.ctx||this.mute)return;const i=this.step++,n=m.lead[i%m.lead.length];
+   if(n)this.tone(n,m.ms/1000*.8,m.wave,m.vol);if(i%2===0)this.tone(m.bass[(i>>1)%m.bass.length],m.ms/1000*1.8,'triangle',.05)},m.ms)},
+ stop(){clearInterval(this.timer);this.timer=null;this.key=null}
 };
+
+// 每個世界有自己的調式、速度與音色；旋律由世界編號當種子「隨機漫步」產生，每次聽都一樣
+const SCALES={pent:[0,2,4,7,9],minp:[0,3,5,7,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],mixo:[0,2,4,5,7,9,10],hira:[0,2,3,7,8]};
+const TRACKS=[{sc:'pent',root:62,ms:260,wave:'triangle'},{sc:'pent',root:60,ms:200,wave:'square'},{sc:'dor',root:57,ms:230,wave:'triangle'},{sc:'lyd',root:64,ms:190,wave:'square'},{sc:'mixo',root:59,ms:220,wave:'square'},{sc:'minp',root:52,ms:250,wave:'triangle'},{sc:'hira',root:57,ms:230,wave:'square'},{sc:'pent',root:55,ms:210,wave:'triangle'},{sc:'minp',root:48,ms:170,wave:'sawtooth'}];
+function makeTrack(w,castle){
+ const T=TRACKS[w]||TRACKS[1],rng=mulberry32(w*977+(castle?500:0)+3),sc=SCALES[castle?'minp':T.sc],root=castle?T.root-5:T.root,ms=castle?T.ms+30:T.ms;
+ const hz=m=>440*Math.pow(2,(m-69)/12),len=sc.length;
+ const note=d=>hz(root+12+sc[((d%len)+len)%len]+12*Math.floor(d/len));
+ const phrase=[];let d=Math.floor(rng()*len);for(let i=0;i<8;i++){d=clamp(d+Math.floor(rng()*5)-2,-2,len+2);phrase.push(rng()<.2?0:note(d))}
+ const lead=[...phrase,...phrase.map((n,i)=>i===7?note(0):n)];
+ const bass=[0,0,Math.floor(len/2),Math.floor(len/2)].map(x=>hz(root-12+sc[x%len]));
+ return {lead,bass,ms,wave:castle?'sawtooth':T.wave,vol:castle?.014:.02};
+}
 
 /* ---------- 5. 像素圖（全部用程式畫，原創角色） ---------- */
 const PAL={k:'#1b1b2f',s:'#f5c9a0',r:'#d63a3a',w:'#ffffff',b:'#3a6ee8',y:'#ffd23f',n:'#7a4b2a',p:'#e86aa8',o:'#ff8a2a',u:'#7a3ad8',g:'#9aa0b4'};
@@ -481,12 +605,13 @@ function buildLevel(L){
   lv.enemies.push(lv.boss);cur+=arenaLen;
  }
  lv.flagCol=cur+6;
- set(lv.flagCol,GROUND-1,'S');
  return lv;
 }
 // 出題牌堆：依題型取題，不重複；用完再洗牌
 function makeDeck(L){
- const pool=L.w===8?[].concat(...[1,2,3,4,5,6,7].map(w=>BANK[w])):BANK[L.w];
+ let pool=L.w===8?[].concat(...[1,2,3,4,5,6,7].map(w=>BANK[w])):BANK[L.w];
+ const fl=G.diff==='easy'?pool.filter(q=>q.d<=2):G.diff==='hard'?pool.filter(q=>q.d>=2):pool;   // 簡單：去掉最難的題；挑戰：去掉最簡單的題
+ if(fl.length>=10)pool=fl;
  return {pool,left:{}};
 }
 function drawQ(deck,kinds,pred){
@@ -515,10 +640,12 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 /* ---------- 8. 遊戲主邏輯 ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let SC=2;   // SC：依螢幕解析度調整的畫質倍率
-const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{}};   // 進度只存在記憶體
+const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{},diff:'normal',save:true};   // 進度只存在記憶體
 let S=null,mode='menu',TL=null,deck=null,Q=null;
 const K={left:0,right:0,jump:0,run:0,down:0};
-const GRAV=.34;
+// 手感參數：想讓遊戲更簡單／更難，只要改這裡
+const CFG={grav:.34,walk:1.45,run:2.2,jump:6.5,jumpRun:.4,cut:3.2,coyote:7,buffer:10,accG:.16,accA:.1,fricG:.82,hang:.55,stompWin:12,inset:2};
+const GRAV=CFG.grav;
 
 function stat(k){return G.stats[k]||(G.stats[k]={r:0,w:0})}
 function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hidden'),ms)}
@@ -530,11 +657,12 @@ function startLevel(n){
   cp:{x:lv.spawn.x,y:lv.spawn.y},flagY:0,bossDead:false,busy:false,fire:0,shake:0,paused:false};
  lv.enemies.forEach(e=>{if(e.t==='wm')e.q=drawQ(deck,['fix'])});   // 錯字怪先抽好題目，頭上才能顯示它用錯的標點
  $('pauseScr').classList.add('hidden');
+ if(G.diff==='easy'){S.hint=1;S.retry=2}   // 簡單模式：開局送 1 顆提示星星、2 個重試蘑菇
  showOnly(null);$('hud2').classList.remove('hidden');
  if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches)$('touch').classList.remove('hidden');
- mode='play';AU.init();AU.music(L.castle?'castle':'field');
+ mode='play';AU.init();AU.music(L.w,L.castle);
  const nm=RULES[keyOf(lv.target)];
- toast(`${L.id}　${L.castle?'魔王城堡':WORLDS[L.w].name}　收集「${lv.target}」${nm?'（'+nm.n+'）':''}`,3200);
+ toast(`${L.id}　${L.castle?'魔王城堡':WORLDS[L.w].name}　收集「${lv.target}」${nm?'（'+nm.n+'）':''}　[${{easy:'簡單',normal:'標準',hard:'挑戰'}[G.diff]}]`,3200);
 }
 function hurt(msg){
  const s=S,p=s.p;if(p.inv>0||p.pen>0||s.phase!=='play')return;
@@ -572,12 +700,12 @@ function enterPipe(c){
 
 function updatePlayer(){
  const s=S,p=s.p;
- const dir=(K.right?1:0)-(K.left?1:0),mx=K.run?2.2:1.45,acc=p.onGround?.15:.09;
- if(dir){p.vx=clamp(p.vx+dir*acc,-mx,mx);p.face=dir}else{p.vx*=p.onGround?.8:.96;if(Math.abs(p.vx)<.05)p.vx=0}
- p.coy=p.onGround?6:p.coy-1;if(s.jb>0)s.jb--;
- if(s.jb>0&&p.coy>0){p.vy=-(6.5+(Math.abs(p.vx)>1.8?.4:0));s.jb=0;p.coy=0;AU.sfx('jump')}
- if(!K.jump&&p.vy<-3.2)p.vy=-3.2;          // 放開跳躍鍵 → 提早下降（按越久跳越高）
- p.vy=Math.min(7,p.vy+GRAV);
+ const dir=(K.right?1:0)-(K.left?1:0),mx=K.run?CFG.run:CFG.walk,acc=p.onGround?CFG.accG:CFG.accA;
+ if(dir){p.vx=clamp(p.vx+dir*acc,-mx,mx);p.face=dir}else{p.vx*=p.onGround?CFG.fricG:.96;if(Math.abs(p.vx)<.05)p.vx=0}
+ p.coy=p.onGround?CFG.coyote:p.coy-1;if(s.jb>0)s.jb--;
+ if(s.jb>0&&p.coy>0){p.vy=-(CFG.jump+(Math.abs(p.vx)>1.8?CFG.jumpRun:0));s.jb=0;p.coy=0;AU.sfx('jump')}
+ if(!K.jump&&p.vy<-CFG.cut)p.vy=-CFG.cut;          // 放開跳躍鍵 → 提早下降（按越久跳越高）
+ p.vy=Math.min(7,p.vy+GRAV*(K.jump&&Math.abs(p.vy)<1.4?CFG.hang:1));   // 跳到最高點附近稍微「滯空」，更好控制落點
  moveX(p,p.vx);if(p.hitX)p.vx=0;
  p.onGround=false;moveY(p,p.vy,onBump);
  if(p.inv>0)p.inv--;if(p.pen>0)p.pen--;
@@ -601,14 +729,14 @@ function updateEnemies(){
   if(!e.alive)continue;
   if(e.t==='boss'){if(e.invul>0)e.invul--;}
   if(Math.abs(e.x-p.x)>VW)continue;
-  e.vy=Math.min(7,e.vy+GRAV);e.vx=e.dir*(e.t==='boss'?(.7+(e.maxhp-e.hp)*.25):(e.t==='wm'?.35:.5));
+  e.vy=Math.min(7,e.vy+GRAV);e.vx=e.dir*(e.t==='boss'?(.7+(e.maxhp-e.hp)*.25):(e.t==='wm'?.35:.5))*(G.diff==='hard'?1.25:G.diff==='easy'?.85:1);
   moveX(e,e.vx);if(e.hitX)e.dir*=-1;
   e.onGround=false;moveY(e,e.vy);
   if(e.t==='boss'&&lv.arena&&(e.x<lv.arena.x0+TILE*2||e.x+e.w>lv.arena.x1))e.dir=e.x<lv.arena.x0+TILE*2?1:-1;
   if(e.onGround&&e.t!=='boss'){const ahead=Math.floor((e.x+(e.dir>0?e.w+1:-1))/TILE),below=Math.floor((e.y+e.h+2)/TILE);if(!solidAt(ahead,below))e.dir*=-1}
   if(e.y>ROWS*TILE+40)e.alive=false;
-  if(overlap(p,e)&&s.phase==='play'){
-   const stomp=p.vy>0&&(p.y+p.h-e.y)<10;
+  if(overlap(p,{x:e.x+CFG.inset,y:e.y+CFG.inset,w:e.w-2*CFG.inset,h:e.h-CFG.inset})&&s.phase==='play'){
+   const stomp=p.vy>0&&(p.y+p.h-e.y)<CFG.stompWin;
    if(p.pen>0&&e.t!=='boss'){e.alive=false;addScore(100,e.x,e.y);AU.sfx('stomp');continue}
    if(stomp){
     AU.sfx('stomp');p.vy=-4.5;
@@ -619,7 +747,7 @@ function updateEnemies(){
      const q=lv.L.final?ESSAY[seg]:drawQ(deck,['fill'],q=>q.a.length>=2);
      startQuiz(q,lv.L.final?`👹 亂碼魔王的作文（第${seg+1}段）`:'👹 魔王題目：答對才能打倒牠！',res=>{
       if(res.allFirst){e.hp--;e.flash=40;addScore(300,e.x,e.y-8);
-       if(e.hp<=0){e.alive=false;s.bossDead=true;addScore(1000,e.x,e.y-20);toast('魔王被打敗了！衝向旗桿！',2600);AU.music('field');for(let i=0;i<30;i++)s.parts.push({x:e.x+14,y:e.y+14,vx:(Math.random()-.5)*5,vy:-Math.random()*5,life:60,col:['#ffcd75','#ff8fa3','#7dffb0','#8fd3ff'][i%4]})}}
+       if(e.hp<=0){e.alive=false;s.bossDead=true;addScore(1000,e.x,e.y-20);toast('魔王被打敗了！衝向旗桿！',2600);AU.music(lv.L.w,false);for(let i=0;i<30;i++)s.parts.push({x:e.x+14,y:e.y+14,vx:(Math.random()-.5)*5,vy:-Math.random()*5,life:60,col:['#ffcd75','#ff8fa3','#7dffb0','#8fd3ff'][i%4]})}}
       else{p.inv=0;hurt('魔王反擊！再想想看')}});
     }
    }else if(e.t!=='boss'||e.invul<=0)hurt();
@@ -757,7 +885,8 @@ function renderQuiz(){
  if(Q.over||Q.reveal)act.appendChild(btn('繼續 ▶',Q.over?closeQuiz:()=>{Q.reveal=false;advance()},''));
 }
 function btn(t,f,c){const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b}
-function recordBlank(key,first){const st=stat(key);if(first){st.r++;G.collected[key]=true}else st.w++}
+function recordBlank(key,first){const st=stat(key);if(first){st.r++;G.collected[key]=true}else st.w++;
+ const L=S.lvStats||(S.lvStats={}),x=L[key]||(L[key]={r:0,w:0});if(first)x.r++;else x.w++}
 function pick(o){
  if(Q.reveal||Q.over)return;const ans=Q.q.a[Q.cur],key=keyOf(ans);
  if(o===ans){AU.sfx('coin');if(Q.tries===0){recordBlank(key,true);Q.res.push(1)}else Q.res.push(0);G.collected[key]=true;Q.cur++;Q.tries=0;qmsg('✔ 對了！','ok');advance()}
@@ -797,7 +926,7 @@ function closeQuiz(){
 const SCREENS=['scrTitle','scrMap','scrCodex','scrTask','scrSum','scrFinal'];
 function showOnly(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));
  const inGame=id===null;$('hud2').classList.toggle('hidden',!inGame);if(!inGame)$('touch').classList.add('hidden')}
-function toMap(){mode='menu';S=null;AU.stop();buildMap();showOnly('scrMap')}
+function toMap(){flushStats();mode='menu';S=null;AU.music(0,false);buildMap();showOnly('scrMap')}
 function buildMap(){
  $('mapScore').textContent=totalScore();const sv=Object.values(G.stars).reduce((a,b)=>a+b,0);$('mapStars').textContent=sv;$('pfill').style.width=(sv/66*100)+'%';const body=$('mapBody');body.innerHTML='';
  for(let w=1;w<=8;w++){
@@ -814,9 +943,9 @@ function buildMap(){
 const totalScore=()=>Object.values(G.best).reduce((a,b)=>a+b,0);
 
 function finishLevel(){
- const s=S,L=s.L,acc=s.total?s.right/s.total:1,stars=acc>=.85?3:acc>=.6?2:1;
+ const s=S,L=s.L,acc=s.total?s.right/s.total:1,th=G.diff==='easy'?[.75,.5]:G.diff==='hard'?[.9,.7]:[.85,.6],stars=acc>=th[0]?3:acc>=th[1]?2:1;
  G.best[L.id]=Math.max(G.best[L.id]||0,s.score);G.stars[L.id]=Math.max(G.stars[L.id]||0,stars);G.unlocked=Math.max(G.unlocked,L.n+1);
- s.result={stars,acc};mode='menu';AU.stop();showOnly(null);$('hud2').classList.add('hidden');
+ s.result={stars,acc};flushStats();saveG();mode='menu';AU.stop();showOnly(null);$('hud2').classList.add('hidden');
  if(L.castle){startTask()}else showSummary();
 }
 function startTask(){
@@ -870,6 +999,24 @@ async function submitScore(){
  catch(e){m.textContent='上傳失敗（可能是離線）'}
 }
 
+/* ---------- 進度保存（可關閉）與作答紀錄上傳 ---------- */
+const LS_KEY='punct-adventure-v1';
+function saveG(){if(!G.save)return;try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,save:true,name:G.name,diff:G.diff,best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(LS_KEY)}catch(e){}}
+function flushStats(){   // 把這一關的答題結果（每個標點對幾次、錯幾次）送給老師頁面
+ if(!S||!S.lvStats)return;const items=Object.entries(S.lvStats).map(([p,v])=>({p,r:v.r,w:v.w})).filter(x=>x.r+x.w>0);S.lvStats={};if(!items.length)return;
+ try{fetch('/api/answers',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,body:JSON.stringify({name:G.name||'無名勇者',items})}).catch(()=>{})}catch(e){}}
+function initUI(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){}
+ if(d&&d.v===1)Object.assign(G,{name:d.name||'',diff:d.diff||'normal',best:d.best||{},stars:d.stars||{},unlocked:d.unlocked||0,stats:d.stats||{},collected:d.collected||{}});
+ $('name').value=G.name;$('diff').value=G.diff;$('chkSave').checked=G.save;
+ $('bStart').textContent=G.unlocked>0?'▶ 繼續冒險':'▶ 開始冒險';
+ $('diff').onchange=()=>{G.diff=$('diff').value;saveG()};
+ $('chkSave').onchange=()=>{G.save=$('chkSave').checked;if(G.save)saveG();else clearSave()};
+ let armed=0;$('bClear').onclick=()=>{if(!armed){armed=1;$('bClear').textContent='再按一次確認清除';setTimeout(()=>{armed=0;$('bClear').textContent='清除進度'},3000);return}
+  clearSave();Object.assign(G,{best:{},stars:{},unlocked:0,stats:{},collected:{}});armed=0;$('bClear').textContent='已清除 ✔';$('bStart').textContent='▶ 開始冒險';setTimeout(()=>$('bClear').textContent='清除進度',1500)};
+}
+
 /* ---------- 輸入與主迴圈 ---------- */
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',ShiftLeft:'run',ShiftRight:'run',KeyX:'run',ArrowDown:'down',KeyS:'down'};
 function setPause(on){if(!S||mode!=='play')return;S.paused=on;Object.keys(K).forEach(k=>K[k]=0);$('pauseScr').classList.toggle('hidden',!on);$('pauseBtn').textContent=on?'▶':'⏸'}
@@ -878,10 +1025,10 @@ addEventListener('keydown',e=>{
  if(S&&S.paused)return;
  if(mode==='quiz'){const n=parseInt(e.key);if(n>=1&&n<=9){const b=$('qopts').children[n-1];if(b&&!b.disabled)b.click()}if(e.key==='Enter'){const a=$('qact').lastChild;if(a&&!a.disabled)a.click()}return}
  const k=KEYMAP[e.code];if(!k||mode!=='play')return;e.preventDefault();
- if(k==='jump'&&!K.jump)S.jb=8;if(k==='down'&&!K.down)S.db=8;K[k]=1});
+ if(k==='jump'&&!K.jump)S.jb=CFG.buffer;if(k==='down'&&!K.down)S.db=CFG.buffer;K[k]=1});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
- const on=e=>{e.preventDefault();if(mode!=='play')return;if(k==='jump'&&!K.jump)S.jb=8;if(k==='down'&&!K.down)S.db=8;K[k]=1};
+ const on=e=>{e.preventDefault();if(mode!=='play')return;if(k==='jump'&&!K.jump)S.jb=CFG.buffer;if(k==='down'&&!K.down)S.db=CFG.buffer;K[k]=1};
  const off=e=>{e.preventDefault();K[k]=0};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
 addEventListener('blur',()=>Object.keys(K).forEach(k=>K[k]=0));
@@ -900,7 +1047,7 @@ function setU(){const w=$('wrap').getBoundingClientRect().width;document.documen
  const sc=clamp(Math.ceil(w*(window.devicePixelRatio||1)/VW),2,4);if(sc!==SC||cv.width!==VW*sc){SC=sc;cv.width=VW*SC;cv.height=VH*SC}}
 addEventListener('resize',setU);setU();
 
-$('bStart').onclick=()=>{AU.init();G.name=$('name').value.trim()||'無名勇者';toMap()};
+$('bStart').onclick=()=>{AU.init();G.name=$('name').value.trim()||'無名勇者';G.diff=$('diff').value;saveG();toMap()};
 $('bCodex1').onclick=()=>{buildCodex();showOnly('scrCodex');$('bCodexBack').onclick=()=>showOnly('scrTitle')};
 $('bCodex2').onclick=()=>{buildCodex();showOnly('scrCodex');$('bCodexBack').onclick=()=>toMap()};
 $('bFinal').onclick=showFinal;$('bTitle').onclick=()=>{showOnly('scrTitle');board()};
@@ -911,7 +1058,7 @@ $('muteBtn').onclick=()=>{AU.mute=!AU.mute;$('muteBtn').textContent=AU.mute?'�
 $('taskCheck').onclick=checkTask;$('taskNext').onclick=showSummary;
 $('sumMap').onclick=toMap;
 $('sumNext').onclick=()=>{const L=S.L;if(L.final){showFinal();submitScore();return}const n=L.n+1;if(n<LEVELS.length&&n<=G.unlocked)startLevel(n);else toMap()};
-board();requestAnimationFrame(frame);
+initUI();board();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
