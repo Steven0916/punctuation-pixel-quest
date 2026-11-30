@@ -181,6 +181,44 @@ button.sm{min-height:calc(var(--u)*12)}
 #qopts .ch{font-size:calc(var(--u)*18)}
 #qopts .cap{font-size:calc(var(--u)*6)}
 button.bookmark{font-size:calc(var(--u)*13);min-width:calc(var(--u)*96)}
+/* ===== 頁面按鍵放大 + 美化：羊皮紙冒險書 ===== */
+button{font-size:calc(var(--u)*10);padding:calc(var(--u)*4) calc(var(--u)*10);min-height:calc(var(--u)*20)}
+button.sm{font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*7);min-height:calc(var(--u)*16)}
+#hud2 button{min-height:calc(var(--u)*15);font-size:calc(var(--u)*8);padding:calc(var(--u)*2.5) calc(var(--u)*6)}
+.idxtab{font-size:calc(var(--u)*9);padding:calc(var(--u)*5) calc(var(--u)*4)}
+.row.small,.row.small label,.row.small select{font-size:calc(var(--u)*8)}
+.row.small input[type=checkbox],.keys input[type=checkbox]{transform:scale(1.5);margin:0 calc(var(--u)*3)}
+.honor td{font-size:calc(var(--u)*9);padding:calc(var(--u)*2.5) calc(var(--u)*3)}
+.fields input{font-size:calc(var(--u)*10);padding:calc(var(--u)*4)}
+/* 選單頁面：羊皮紙 */
+#scrMap,#scrSum,#scrFinal,#scrTask,#scrCodex{color:#2a2438;font-size:calc(var(--u)*9);background:radial-gradient(ellipse at 50% 0%,#f6ebcc,#e6d2a0 85%);box-shadow:inset 0 0 calc(var(--u)*30) #8a5a2a55,inset 0 0 0 calc(var(--u)*3) #c9a860}
+#scrMap h2,#scrSum h2,#scrFinal h2,#scrTask h2,#scrCodex h2{color:#8a4a1a;font-size:calc(var(--u)*12)}
+#scrMap .card,#scrSum .card,#scrFinal .card,#scrTask .card{background:#fbf3dc;color:#2a2438;border:calc(var(--u)*1.5) solid #2a1a10;outline:calc(var(--u)*1) solid #d8c79a;outline-offset:calc(var(--u)*-3);box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #00000055}
+#scrMap .star{color:#d89a10;text-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 #8a4a1a}
+/* 地圖 */
+#pbar{background:#2a2438;border-color:#2a1a10;height:calc(var(--u)*7)}
+.world{background:#fff7e0cc;border:calc(var(--u)*1) solid #c9a860;border-left:calc(var(--u)*5) solid var(--wc,#8a4a1a);margin:calc(var(--u)*4) 0;padding:calc(var(--u)*3) calc(var(--u)*5);box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #00000033}
+.world .wn{width:calc(var(--u)*118);font-size:calc(var(--u)*9);color:#2a2438}
+.link{border-top-color:#8a4a1a;width:calc(var(--u)*12)}
+.node{width:calc(var(--u)*46);height:calc(var(--u)*46);font-size:calc(var(--u)*8.5);line-height:1.2;min-height:0}
+.node.lock{background:#c9bd9f;color:#7a6a50!important;border-color:#7a6a50}
+.node.done{box-shadow:0 0 0 calc(var(--u)*2) #d8a020,calc(var(--u)*2) calc(var(--u)*2) 0 #000}
+.node.next{animation:pulse 1.2s ease-in-out infinite;box-shadow:0 0 0 calc(var(--u)*2.5) #fff,0 0 calc(var(--u)*8) calc(var(--u)*3) #ffcd75}
+.node.next::after{content:"▼ 下一關";position:absolute;left:50%;top:calc(var(--u)*-13);transform:translateX(-50%);font-size:calc(var(--u)*6.5);color:#fff;background:#b13e53;border:calc(var(--u)*1) solid #2a1a10;padding:0 calc(var(--u)*3);white-space:nowrap;animation:bob 1s ease-in-out infinite}
+/* 過關結算 / 小老師整理 */
+#sumStars{font-size:calc(var(--u)*30);color:#f0b020;text-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #8a4a1a;letter-spacing:calc(var(--u)*3)}
+#sumNotes .card{line-height:calc(var(--u)*12.2);background-image:repeating-linear-gradient(transparent 0 calc(var(--u)*11.5),#b9cde6 calc(var(--u)*11.5) calc(var(--u)*12.2))}
+#sumNotes .card b{font-size:calc(var(--u)*11)}
+/* 冒險證書 */
+.cert{text-align:center;background:#fffaf0;border:calc(var(--u)*2) solid #b8860b;outline:calc(var(--u)*1.5) solid #b8860b;outline-offset:calc(var(--u)*3);box-shadow:inset 0 0 0 calc(var(--u)*5) #fffaf0,inset 0 0 0 calc(var(--u)*6.5) #d8a020,calc(var(--u)*3) calc(var(--u)*3) 0 #00000055;padding:calc(var(--u)*10) calc(var(--u)*8);margin:calc(var(--u)*4) calc(var(--u)*5) calc(var(--u)*10)}
+.cert h1{color:#8a4a1a;text-shadow:none;margin:0}
+.cert .seal{font-size:calc(var(--u)*24)}
+.cert .who{font-size:calc(var(--u)*14);font-weight:900;color:#2a2438;border-bottom:calc(var(--u)*1.5) solid #2a2438;display:inline-block;padding:0 calc(var(--u)*10);margin:calc(var(--u)*3) 0}
+.cert .big{font-size:calc(var(--u)*24);color:#b8860b}
+/* 作文小任務 */
+#taskText{background-color:#fffaf0;background-image:repeating-linear-gradient(transparent 0 calc(var(--u)*13),#b9cde6 calc(var(--u)*13) calc(var(--u)*13.8));font-size:calc(var(--u)*11);line-height:calc(var(--u)*13.8);height:calc(var(--u)*72);color:#2a2438;border-color:#2a1a10}
+/* 圖鑑標題列 */
+#scrCodex>.row .sm{min-height:calc(var(--u)*16)}
 </style>
 </head>
 <body>
@@ -273,8 +311,7 @@ button.bookmark{font-size:calc(var(--u)*13);min-width:calc(var(--u)*96)}
 
   <!-- 總結算 -->
   <div id="scrFinal" class="screen hidden">
-    <h1>冒險結算</h1>
-    <div class="card"><div class="big" id="finScore"></div><div id="finInfo"></div></div>
+    <div class="cert"><div class="seal">🏅</div><h1>冒險證書</h1><div class="who" id="finWho"></div><div class="big" id="finScore"></div><div id="finInfo"></div></div>
     <div class="card"><h2>最常答錯的標點</h2><div id="finWrong"></div><h2 style="margin-top:calc(var(--u)*5)">建議複習的世界</h2><div id="finReview"></div></div>
     <div class="row"><button id="finSubmit">上傳成績到排行榜</button><button class="alt" id="finMap">回地圖</button></div>
     <div id="finMsg" style="text-align:center;font-weight:700"></div>
@@ -1114,15 +1151,16 @@ const SCREENS=['scrTitle','scrMap','scrCodex','scrTask','scrSum','scrFinal'];
 function showOnly(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));
  const inGame=id===null;$('hud2').classList.toggle('hidden',!inGame);if(!inGame)$('touch').classList.add('hidden');applyLayout(!inGame)}
 function toMap(){flushStats();mode='menu';S=null;AU.music(0,false);buildMap();showOnly('scrMap')}
+const WICON=['','🌱','🌲','☁️','🏘️','💎','🏜️','⚓','👹'];
 function buildMap(){
- $('mapScore').textContent=totalScore();const sv=Object.values(G.stars).reduce((a,b)=>a+b,0);$('mapStars').textContent=sv;$('pfill').style.width=(sv/66*100)+'%';const body=$('mapBody');body.innerHTML='';
+ $('mapScore').textContent=totalScore();const sv=Object.values(G.stars).reduce((a,b)=>a+b,0);$('mapStars').textContent=sv;$('pfill').style.width=(sv/66*100)+'%';const body=$('mapBody');body.innerHTML='';const nextL=LEVELS.find(l=>!G.stars[l.id]);
  for(let w=1;w<=8;w++){
   const row=document.createElement('div');row.className='world';row.style.setProperty('--wc',WORLDS[w].t.top);
-  const nm=document.createElement('div');nm.className='wn';nm.textContent='世界'+w+'　'+WORLDS[w].name;row.appendChild(nm);
+  const nm=document.createElement('div');nm.className='wn';nm.textContent=WICON[w]+' 世界'+w+'　'+WORLDS[w].name;row.appendChild(nm);
   LEVELS.filter(l=>l.w===w).forEach((l,i)=>{
    if(i)row.appendChild(Object.assign(document.createElement('div'),{className:'link'}));
    const b=document.createElement('button');const st=G.stars[l.id]||0;
-   b.className='node'+(l.n>G.unlocked?' lock':'')+(st?' done':'');b.style.setProperty('--nc',l.castle?'#ff8fa3':WORLDS[w].t.top);b.style.color='#000';b.innerHTML=(l.castle?'🏰':l.id)+'<br>'+(l.n>G.unlocked?'🔒':'★'.repeat(st)+'☆'.repeat(3-st));
+   b.className='node'+(l.n>G.unlocked?' lock':'')+(st?' done':'')+(l===nextL&&l.n<=G.unlocked?' next':'');b.style.setProperty('--nc',l.castle?'#ff8fa3':WORLDS[w].t.top);b.style.color='#000';b.innerHTML=(l.castle?'🏰':l.id)+'<br>'+(l.n>G.unlocked?'🔒':'★'.repeat(st)+'☆'.repeat(3-st));
    b.disabled=l.n>G.unlocked;b.onclick=()=>startLevel(l.n);row.appendChild(b)});
   body.appendChild(row);
  }
@@ -1144,7 +1182,7 @@ function checkTask(){
  if(/[,.?!;:()"]/.test(t))msg.push('發現半形標點，請改成全形（，。？！）。');
  if(T.need){const found=new Set(t.match(PUNCT_RE)||[]);T.need.forEach(k=>{if(!found.has(k))msg.push(`還沒用到「${k}」。`)})}
  else{const n=new Set(t.match(PUNCT_RE)||[]).size;if(n<T.any)msg.push(`目前用了 ${n} 種標點，需要至少 ${T.any} 種。`)}
- const m=$('taskMsg');if(msg.length){m.textContent='💬 '+msg.join(' ');m.style.color='#ffb0c0'}else{m.textContent='🎉 太厲害了！標點都用對了！+300';m.style.color='#7dffb0';if(!checkTask.done[S.L.id]){checkTask.done[S.L.id]=1;G.best[S.L.id]+=300}}
+ const m=$('taskMsg');if(msg.length){m.textContent='💬 '+msg.join(' ');m.style.color='#b13e53'}else{m.textContent='🎉 太厲害了！標點都用對了！+300';m.style.color='#1f6a3a';if(!checkTask.done[S.L.id]){checkTask.done[S.L.id]=1;G.best[S.L.id]+=300}}
 }
 checkTask.done={};
 function showSummary(){
@@ -1153,7 +1191,7 @@ function showSummary(){
  $('sumScore').textContent=s.score;$('sumAcc').textContent=s.total?Math.round(r.acc*100)+'%（'+s.right+'/'+s.total+'）':'—';$('sumCoins').textContent=s.coins;
  const keys=L.w===8?RULE_ORDER:WORLDS[L.w].keys,box=$('sumNotes');box.innerHTML='';
  keys.forEach(k=>{const R=RULES[k];if(!R)return;const d=document.createElement('div');d.className='card';
-  d.innerHTML='';const h=document.createElement('b');h.textContent=`${k.length===2&&k!=='……'&&k!=='——'?k[0]+k[1]:k}　${R.n}`;h.style.color='#ffcd75';d.appendChild(h);
+  d.innerHTML='';const h=document.createElement('b');h.textContent=`${k.length===2&&k!=='……'&&k!=='——'?k[0]+k[1]:k}　${R.n}`;h.style.color='#8a4a1a';d.appendChild(h);
   [['用法',R.use],['✔ 正確',R.good],['✘ 錯誤',R.bad]].forEach(([a,b])=>{const p=document.createElement('div');p.textContent=a+'：'+b;d.appendChild(p)});box.appendChild(d)});
  $('sumNext').textContent=L.final?'看總結算 ▶':'下一關 ▶';
 }
@@ -1170,7 +1208,7 @@ function buildCodex(){
   d.append(L,Rg);b.appendChild(d)});
 }
 function showFinal(){
- showOnly('scrFinal');$('finScore').textContent='總分 '+totalScore();
+ showOnly('scrFinal');$('finWho').textContent=(G.name||'無名勇者')+(G.cls&&G.clsName?'（'+G.clsName+'）':'');$('finScore').textContent='總分 '+totalScore();
  const done=Object.keys(G.stars).length;$('finInfo').textContent=`已通關 ${done} 關，共獲得 ${Object.values(G.stars).reduce((a,b)=>a+b,0)} 顆星。`;
  const arr=Object.entries(G.stats).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
  $('finWrong').textContent=arr.length?arr.map(([k,v])=>`${k}（${RULES[k]?RULES[k].n:''}）答錯 ${v.w} 次`).join('　'):'目前沒有答錯紀錄，太厲害了！';

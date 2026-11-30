@@ -7,33 +7,36 @@
 <style>
 @font-face{font-family:"NotoTC";src:url(/fonts/NotoSansTC-500.woff2) format("woff2");font-weight:100 600;font-display:swap}
 @font-face{font-family:"NotoTC";src:url(/fonts/NotoSansTC-800.woff2) format("woff2");font-weight:700 900;font-display:swap}
-:root{--bg:#12102b;--card:#29366f;--hi:#ffcd75;--ok:#7dffb0;--bad:#ff8fa3}
+:root{--ink:#2a2438;--brown:#8a4a1a;--paper:#fbf3dc;--hi:#ffcd75}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:"NotoTC","Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC","Noto Sans CJK TC",sans-serif;padding:16px;max-width:980px;margin-inline:auto;line-height:1.6}
-h1{color:var(--hi);font-size:1.5rem;margin:.2em 0}
-h2{color:var(--hi);font-size:1.1rem;margin:0 0 8px}
-.card{background:var(--card);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:14px;margin:14px 0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#6a4426,#2a1a10 80%) fixed;color:#fff;font-family:"NotoTC","Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC","Noto Sans CJK TC",sans-serif;font-size:17px;padding:18px;max-width:1000px;margin-inline:auto;line-height:1.65}
+h1{color:var(--hi);font-size:1.7rem;margin:.2em 0;text-shadow:2px 2px 0 #000}
+h2{color:var(--brown);font-size:1.2rem;margin:0 0 10px}
+.lead{color:#e8d9b0;font-size:.95rem}
+.card{background:var(--paper);color:var(--ink);border:3px solid #2a1a10;box-shadow:inset 0 0 0 3px #d8c79a,5px 5px 0 #000;padding:16px;margin:16px 0}
 table{width:100%;border-collapse:collapse}
-th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #0006}
-th{color:#c9d3ff;font-weight:700;font-size:.9rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px dashed #c9b88a}
+th{color:var(--brown);font-weight:800;font-size:.92rem}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
-.bar{height:12px;background:#000;border-radius:6px;overflow:hidden;min-width:90px}
+.bar{height:14px;background:#2a2438;border-radius:7px;overflow:hidden;min-width:90px}
 .bar i{display:block;height:100%}
-button,input,select{font:inherit;padding:8px 12px;border:3px solid #000}
-input,select{display:block;width:100%;max-width:320px;margin:6px 0}
-button{background:var(--hi);font-weight:900;cursor:pointer}
-button.alt{background:#8fd3ff}button.danger{background:#ff8fa3}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-a{color:#8fd3ff}
-.muted{color:#aab4e8;font-size:.9rem}
-.msg{min-height:1.6em;font-weight:700}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
-.tag{display:inline-block;background:#000a;padding:2px 10px;border-radius:99px;margin:2px;font-size:.9rem}
-tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
-.big{font-size:1.4rem;font-weight:900;color:var(--hi)}
-.code{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;font-weight:900;letter-spacing:.15em;color:var(--hi)}
-.row{display:flex;gap:12px;flex-wrap:wrap}.row>.card{flex:1;min-width:180px;margin:0}
+button,input,select{font:inherit;padding:11px 16px;border:3px solid #000;border-radius:0}
+input,select{display:block;width:100%;max-width:340px;margin:6px 0;background:#fff;color:var(--ink)}
+button{background:linear-gradient(#ffe29a,#ffbf3f);color:#000;font-weight:900;cursor:pointer;min-height:46px;box-shadow:3px 3px 0 #000;transition:transform .08s,filter .08s}
+button:hover{filter:brightness(1.1)}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button.alt{background:linear-gradient(#cdeeff,#6cc0f5)}button.danger{background:linear-gradient(#ffc0cc,#ff8fa3)}
+button.mini{min-height:36px;padding:4px 14px;font-size:.92rem}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d5fa8;outline-offset:2px}
+a{color:#8fd3ff}.card a{color:#1d5fa8}
+.muted{color:#6a5a48;font-size:.92rem}
+.msg{min-height:1.7em;font-weight:800}.msg.bad{color:#b13e53}.msg.ok{color:#1f6a3a}
+.tag{display:inline-block;background:#fff;color:var(--ink);border:2px solid #2a1a10;padding:3px 12px;border-radius:99px;margin:3px;font-size:.95rem}
+tr.click{cursor:pointer}tr.click:hover{background:#fff2b8}
+.big{font-size:1.6rem;font-weight:900;color:var(--brown)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:1.4rem;font-weight:900;letter-spacing:.15em;color:var(--brown)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>.card{flex:1;min-width:190px;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inline input{margin:0;max-width:220px}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.inline input{margin:0;max-width:240px}
 </style>
 </head>
 <body>
@@ -59,8 +62,8 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffffff14}
 </div>
 
 <div id="main" style="display:none">
-  <div class="muted">學生要輸入「班級代碼」才會上傳成績與作答紀錄；沒有代碼只能練習。
-    <button class="alt" id="bOut" style="padding:2px 10px">登出</button> <button class="alt" id="bPw" style="padding:2px 10px">改密碼</button></div>
+  <div class="lead">學生要輸入「班級代碼」才會上傳成績與作答紀錄；沒有代碼只能練習。
+    <button class="alt mini" id="bOut">登出</button> <button class="alt mini" id="bPw">改密碼</button></div>
   <div id="vPw" class="card" style="display:none">
     <h2>修改密碼</h2>
     <input id="op" type="password" placeholder="目前的密碼" autocomplete="current-password">
@@ -152,9 +155,9 @@ function renderClasses(){
     const c1=tr.insertCell();c1.className='code';c1.textContent=k.code;
     tr.insertCell().textContent=k.name;
     const c3=tr.insertCell();c3.className='n';c3.textContent=k.players;
-    const c4=tr.insertCell();const cp=document.createElement('button');cp.className='alt';cp.style.padding='2px 10px';cp.textContent='複製連結';
+    const c4=tr.insertCell();const cp=document.createElement('button');cp.className='alt mini';cp.textContent='複製連結';
     cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);cp.textContent='已複製 ✔'}catch(e){prompt('請複製這個連結',link)}setTimeout(()=>cp.textContent='複製連結',1500)};c4.appendChild(cp);
-    const c5=tr.insertCell();const del=document.createElement('button');del.className='danger';del.style.padding='2px 10px';del.textContent='刪除';let armed=0;
+    const c5=tr.insertCell();const del=document.createElement('button');del.className='danger mini';del.textContent='刪除';let armed=0;
     del.onclick=async()=>{if(!armed){armed=1;del.textContent='再按一次：連同成績一起刪除';setTimeout(()=>{armed=0;del.textContent='刪除'},3500);return}
       await api({action:'delete',code:k.code},'/api/classes');if(cur===k.code)cur='';await loadData()};c5.appendChild(del);
   });
