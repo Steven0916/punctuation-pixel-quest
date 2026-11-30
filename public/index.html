@@ -219,6 +219,33 @@ button.sm{font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*7);m
 #taskText{background-color:#fffaf0;background-image:repeating-linear-gradient(transparent 0 calc(var(--u)*13),#b9cde6 calc(var(--u)*13) calc(var(--u)*13.8));font-size:calc(var(--u)*11);line-height:calc(var(--u)*13.8);height:calc(var(--u)*72);color:#2a2438;border-color:#2a1a10}
 /* 圖鑑標題列 */
 #scrCodex>.row .sm{min-height:calc(var(--u)*16)}
+/* ===== 訪客模式 + 繼續美化 ===== */
+.cta{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3)}
+.guestbtn{font-size:calc(var(--u)*8.5);min-height:calc(var(--u)*16);padding:calc(var(--u)*2.5) calc(var(--u)*8)}
+.gbadge{background:#2a2438;color:#ffcd75;padding:calc(var(--u)*2) calc(var(--u)*6);border-radius:calc(var(--u)*6);font-size:calc(var(--u)*7.5);font-weight:900;border:calc(var(--u)*1) solid #000}
+/* 進場字卡 */
+#intro{position:absolute;left:50%;top:calc(var(--u)*46);transform:translateX(-50%);min-width:calc(var(--u)*200);text-align:center;background:#fbf3dc;color:#2a2438;border:calc(var(--u)*2) solid #2a1a10;box-shadow:inset 0 0 0 calc(var(--u)*1.2) #d8c79a,calc(var(--u)*3) calc(var(--u)*3) 0 #000;padding:calc(var(--u)*6) calc(var(--u)*12);pointer-events:none;z-index:4}
+#intro.play{animation:introIn 2.7s ease both}
+@keyframes introIn{0%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*-10)) scale(.9)}12%{opacity:1;transform:translateX(-50%)}80%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*-6))}}
+#intro .ch1{font-size:calc(var(--u)*7);color:#8a4a1a;font-weight:900;letter-spacing:.12em}
+#intro .nm{font-size:calc(var(--u)*16);font-weight:900;line-height:1.3}
+#intro .tg{font-size:calc(var(--u)*9);margin-top:calc(var(--u)*2)}
+#intro .tg b{color:#b13e53;font-size:calc(var(--u)*14)}
+#intro .tip{font-size:calc(var(--u)*6.5);color:#6a5a48;margin-top:calc(var(--u)*3)}
+/* 提示改成羊皮紙 */
+#toast{background:#fbf3dc;color:#2a2438;border:calc(var(--u)*1.5) solid #2a1a10;box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #000}
+/* 翻頁效果（選單頁面） */
+#scrMap,#scrSum,#scrFinal,#scrTask,#scrCodex{transform-origin:left center;animation:pageTurn .5s ease-out}
+@keyframes pageTurn{from{opacity:0;transform:perspective(900px) rotateY(-14deg) translateX(-2%)}to{opacity:1;transform:none}}
+/* 紙紋 */
+#scrMap,#scrSum,#scrFinal,#scrTask,#scrCodex{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 0%,#f6ebcc,#e6d2a0 85%)}
+/* 首頁：漂浮的標點、羊皮紙故事卡、暫停面板 */
+#scrTitle>.fl{position:absolute;z-index:0;bottom:-12%;color:#ffcd75;opacity:.13;font-style:normal;font-weight:900;pointer-events:none;animation:floatUp 14s linear infinite}
+@keyframes floatUp{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-135vh) rotate(24deg)}}
+#scrTitle .story{background:#fbf3dc;color:#2a2438;border:calc(var(--u)*1.5) solid #2a1a10;outline:calc(var(--u)*1) solid #d8c79a;outline-offset:calc(var(--u)*-3)}
+#scrTitle .story b{color:#b13e53!important}#scrTitle .story span{color:#1d5fa8!important;font-weight:700}
+#pauseScr .card.keys{background:#fbf3dc;color:#2a2438;border:calc(var(--u)*1.5) solid #2a1a10;outline:calc(var(--u)*1) solid #d8c79a;outline-offset:calc(var(--u)*-3);box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #000}
+.row.small{background:#00000040;border-radius:calc(var(--u)*5);padding:calc(var(--u)*3) calc(var(--u)*5)}
 </style>
 </head>
 <body>
@@ -233,6 +260,7 @@ button.sm{font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*7);m
     <button id="tJump" data-k="jump">跳</button>
   </div>
   <div id="toast" class="hidden"></div>
+  <div id="intro" class="hidden"></div>
 
   <!-- 題目面板：嵌在遊戲畫面下方，不遮住關卡 -->
   <div id="quiz" class="screen hidden"><div class="qpanel">
@@ -263,7 +291,11 @@ button.sm{font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*7);m
         <input id="name" maxlength="12" placeholder="座號或暱稱（不要寫真實姓名）" autocomplete="off">
         <div class="hint" id="clsMsg"></div>
       </div>
-      <div class="bmwrap"><button id="bStart" class="bookmark">▶ 開始冒險</button></div>
+      <div class="cta">
+        <div class="bmwrap"><button id="bStart" class="bookmark">▶ 開始冒險</button></div>
+        <button id="bGuest" class="alt guestbtn">👤 訪客試玩</button>
+        <div class="hint" style="text-align:center">不用代碼，也不儲存進度</div>
+      </div>
     </div>
     <div class="row small" style="margin:0">
       <label>難度　<select id="diff"><option value="easy">簡單（中年級）</option><option value="normal" selected>標準（高年級）</option><option value="hard">挑戰</option></select></label>
@@ -281,6 +313,7 @@ button.sm{font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*7);m
   <!-- 世界地圖 -->
   <div id="scrMap" class="screen hidden">
     <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">世界地圖　總分 <span id="mapScore">0</span>　<span class="star">★<span id="mapStars">0</span>/66</span></h2>
+      <span id="guestBadge" class="gbadge hidden">👤 訪客模式・進度不會儲存</span>
       <span><button class="sm alt" id="bCodex2">標點圖鑑</button> <button class="sm alt" id="bFinal">結算</button> <button class="sm" id="bTitle">標題</button></span></div>
     <div id="pbar"><i id="pfill" style="width:0"></i></div>
     <div id="mapBody"></div>
@@ -810,7 +843,7 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 /* ---------- 8. 遊戲主邏輯 ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let SC=2;   // SC：依螢幕解析度調整的畫質倍率
-const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{},diff:'normal',save:true,cls:'',clsName:'',autoRun:false,vib:true,btnSize:'l'};   // 進度只存在記憶體
+const G={name:'',total:0,best:{},stars:{},unlocked:0,stats:{},collected:{},diff:'normal',save:true,cls:'',clsName:'',autoRun:false,vib:true,btnSize:'l',guest:false,_real:null};   // 進度只存在記憶體
 let S=null,mode='menu',TL=null,deck=null,Q=null;
 const K={left:0,right:0,jump:0,run:0,down:0};
 // 手感參數：想讓遊戲更簡單／更難，只要改這裡
@@ -832,7 +865,7 @@ function startLevel(n){
  if(TOUCH)$('touch').classList.remove('hidden');
  mode='play';AU.init();AU.music(L.w,L.castle);
  const nm=RULES[keyOf(lv.target)];
- toast(`${L.id}　${L.castle?'魔王城堡':WORLDS[L.w].name}　收集「${lv.target}」${nm?'（'+nm.n+'）':''}　[${{easy:'簡單',normal:'標準',hard:'挑戰'}[G.diff]}]`,3200);
+ showIntro(L);
 }
 function hurt(msg){
  const s=S,p=s.p;if(p.inv>0||p.pen>0||s.phase!=='play')return;
@@ -1060,7 +1093,7 @@ function drawBoss(e,x){
  txt('亂碼魔王',x+14,y-16,8,'#ff8fa3','center');for(let i=0;i<e.maxhp;i++)heart(x+2+i*9,y-30,i<e.hp);
 }
 function drawHUD(){
- ctx.fillStyle='rgba(10,8,30,.6)';ctx.fillRect(0,0,VW,22);ctx.fillStyle='#ffcd75';ctx.fillRect(0,22,VW,1);ctx.fillStyle='rgba(10,8,30,.5)';ctx.fillRect(0,24,172,14);
+ ctx.fillStyle='rgba(10,8,30,.6)';ctx.fillRect(0,0,VW,22);ctx.fillStyle='#ffcd75';ctx.fillRect(0,22,VW,1);const pg=clamp(S.p.x/(lv.flagCol*TILE),0,1);ctx.fillStyle='#2a2438';ctx.fillRect(0,22,VW,3);ctx.fillStyle='#ffcd75';ctx.fillRect(0,22,VW*pg,3);ctx.fillStyle='#ff4a6a';ctx.fillRect(VW-3,20,3,7);ctx.fillStyle='rgba(10,8,30,.5)';ctx.fillRect(0,24,172,14);
  for(let i=0;i<3;i++)heart(6+i*17,6,i<S.hearts);
  txt('分數 '+(S.score+0),140,13,10,'#fff','left');txt('金幣 '+S.coins,240,13,10,'#ffcd75','left');
  txt('關卡 '+S.L.id,320,13,10,'#8fd3ff','left');
@@ -1153,6 +1186,7 @@ function showOnly(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id))
 function toMap(){flushStats();mode='menu';S=null;AU.music(0,false);buildMap();showOnly('scrMap')}
 const WICON=['','🌱','🌲','☁️','🏘️','💎','🏜️','⚓','👹'];
 function buildMap(){
+ $('guestBadge').classList.toggle('hidden',!G.guest);
  $('mapScore').textContent=totalScore();const sv=Object.values(G.stars).reduce((a,b)=>a+b,0);$('mapStars').textContent=sv;$('pfill').style.width=(sv/66*100)+'%';const body=$('mapBody');body.innerHTML='';const nextL=LEVELS.find(l=>!G.stars[l.id]);
  for(let w=1;w<=8;w++){
   const row=document.createElement('div');row.className='world';row.style.setProperty('--wc',WORLDS[w].t.top);
@@ -1214,7 +1248,7 @@ function showFinal(){
  $('finWrong').textContent=arr.length?arr.map(([k,v])=>`${k}（${RULES[k]?RULES[k].n:''}）答錯 ${v.w} 次`).join('　'):'目前沒有答錯紀錄，太厲害了！';
  const wr=[];for(let w=1;w<=7;w++){let r=0,x=0;WORLDS[w].keys.forEach(k=>{const st=G.stats[k];if(st){r+=st.r;x+=st.w}});if(r+x>0&&x/(r+x)>=.3)wr.push([w,x/(r+x)])}
  wr.sort((a,b)=>b[1]-a[1]);$('finReview').textContent=wr.length?wr.slice(0,3).map(([w])=>`世界${w} ${WORLDS[w].name}`).join('、'):'目前沒有需要特別複習的世界，繼續保持！';
- $('finMsg').textContent=G.cls?'':'沒有輸入班級代碼，這次的成績沒有上傳。';$('finSubmit').style.display=G.cls?'':'none';
+ $('finMsg').textContent=G.cls?'':(G.guest?'訪客模式：成績與進度都不會儲存。':'沒有輸入班級代碼，這次的成績沒有上傳。');$('finSubmit').style.display=G.cls?'':'none';
 }
 function setClsMsg(t,c){const m=$('clsMsg');m.textContent=t;m.className='hint '+(c||'')}
 // 確認班級代碼：回傳 false 只代表「找不到這個代碼」；離線或沒填都回傳 true（以練習模式繼續）
@@ -1244,7 +1278,8 @@ async function submitScore(){
 
 /* ---------- 進度保存（可關閉）與作答紀錄上傳 ---------- */
 const LS_KEY='punct-adventure-v1';
-function saveG(){if(!G.save)return;try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,save:true,name:G.name,cls:G.cls,diff:G.diff,autoRun:G.autoRun,vib:G.vib,btnSize:G.btnSize,best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected}))}catch(e){}}
+function saveG(){if(!G.save||G.guest)return;   // 訪客模式：什麼都不寫進這台裝置
+ try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,save:true,name:G.name,cls:G.cls,diff:G.diff,autoRun:G.autoRun,vib:G.vib,btnSize:G.btnSize,best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(LS_KEY)}catch(e){}}
 function flushStats(){   // 把這一關的答題結果（每個標點對幾次、錯幾次）送給老師頁面；沒有班級代碼就不上傳
  if(!S||!S.lvStats)return;const items=Object.entries(S.lvStats).map(([p,v])=>({p,r:v.r,w:v.w})).filter(x=>x.r+x.w>0);S.lvStats={};if(!items.length||!G.cls)return;
@@ -1263,6 +1298,32 @@ function initUI(){
  let armed=0;$('bClear').onclick=()=>{if(!armed){armed=1;$('bClear').textContent='再按一次確認清除';setTimeout(()=>{armed=0;$('bClear').textContent='清除進度'},3000);return}
   clearSave();Object.assign(G,{best:{},stars:{},unlocked:0,stats:{},collected:{}});armed=0;$('bClear').textContent='已清除 ✔';$('bStart').textContent='▶ 開始冒險';setTimeout(()=>$('bClear').textContent='清除進度',1500)};
  if(G.cls)checkClass();else{setClsMsg('沒有班級代碼也可以練習，但成績不會上傳。','');board()}
+ if(new URLSearchParams(location.search).has('guest'))enterGuest();   // 分享連結 /?guest=1 直接進訪客模式
+}
+
+/* ---------- 訪客模式：不用代碼、不存進度、不上傳；全部關卡開放，離開後還原原本的進度 ---------- */
+function enterGuest(){
+ AU.init();
+ if(!G.guest)G._real={best:G.best,stars:G.stars,unlocked:G.unlocked,stats:G.stats,collected:G.collected,name:G.name,cls:G.cls,clsName:G.clsName};
+ G.guest=true;G.best={};G.stars={};G.stats={};G.collected={};G.unlocked=LEVELS.length;G.name='訪客';G.cls='';G.clsName='';G.diff=$('diff').value;
+ toMap();
+}
+function leaveGuest(){
+ if(!G.guest)return;
+ Object.assign(G,G._real||{best:{},stars:{},unlocked:0,stats:{},collected:{}});G.guest=false;G._real=null;
+ $('name').value=G.name||'';$('cls').value=G.cls||'';$('bStart').textContent=G.unlocked>0?'▶ 繼續冒險':'▶ 開始冒險';
+ if(G.cls)checkClass();else{setClsMsg('沒有班級代碼也可以練習，但成績不會上傳。','');board()}
+}
+/* ---------- 進場字卡：每關開始顯示世界名稱與要收集的標點 ---------- */
+function showIntro(L){
+ const W=WORLDS[L.w],k=RULES[keyOf(lv.target)],el=$('intro');el.innerHTML='';
+ const mk=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;el.appendChild(d);return d};
+ mk('ch1',WICON[L.w]+'　'+(L.final?'最終章':L.castle?'第 '+L.w+' 章・魔王城堡':'第 '+L.w+' 章・'+L.id));
+ mk('nm',L.final?'亂碼魔王城':W.name);
+ const tg=mk('tg','收集標點　');const b=document.createElement('b');b.textContent='「'+lv.target+'」';tg.appendChild(b);tg.append(k?' '+k.n:'');
+ if(L.n===0)mk('tip',TOUCH?'左邊滑動板移動　右邊跳、衝刺　從下面頂「？」磚':'←→ 移動　空白鍵 跳　Shift 衝刺　從下面頂「？」磚');
+ el.classList.remove('hidden','play');void el.offsetWidth;el.classList.add('play');
+ clearTimeout(showIntro.t);showIntro.t=setTimeout(()=>el.classList.add('hidden'),2700);
 }
 
 /* ---------- 首頁書封動畫（約 4 秒循環，無聲）：小書僮頂磚 → 「，」彈出 → 落進句子空格 → 兩隻怪物探頭 ---------- */
@@ -1385,9 +1446,10 @@ $('bStart').onclick=async()=>{
  const nm=$('name').value.trim();
  if(G.cls&&!nm){setClsMsg('請輸入你的座號或暱稱（不要寫真實姓名）','bad');$('name').focus();return}
  G.name=nm||'無名勇者';G.diff=$('diff').value;saveG();toMap()};
+$('bGuest').onclick=enterGuest;
 $('bCodex1').onclick=()=>{buildCodex();showOnly('scrCodex');$('bCodexBack').onclick=()=>showOnly('scrTitle')};
 $('bCodex2').onclick=()=>{buildCodex();showOnly('scrCodex');$('bCodexBack').onclick=()=>toMap()};
-$('bFinal').onclick=showFinal;$('bTitle').onclick=()=>{showOnly('scrTitle');board()};
+$('bFinal').onclick=showFinal;$('bTitle').onclick=()=>{leaveGuest();showOnly('scrTitle');board()};
 $('finMap').onclick=toMap;$('finSubmit').onclick=submitScore;
 $('exitBtn').onclick=()=>{if(Q)closeQuizSilently();toMap()};
 function closeQuizSilently(){$('quiz').classList.add('hidden');Q=null}
@@ -1396,6 +1458,7 @@ $('taskCheck').onclick=checkTask;$('taskNext').onclick=showSummary;
 $('sumMap').onclick=toMap;
 $('sumNext').onclick=()=>{const L=S.L;if(L.final){showFinal();submitScore();return}const n=L.n+1;if(n<LEVELS.length&&n<=G.unlocked)startLevel(n);else toMap()};
 if(document.fonts&&document.fonts.load){document.fonts.load('500 16px NotoTC');document.fonts.load('800 16px NotoTC')}
+['，','。','、','？','！','：','；','「','」','……','——','（','）'].forEach((ch,i)=>{const e=document.createElement('i');e.className='fl';e.textContent=ch;e.style.left=(4+(i*61)%92)+'%';e.style.animationDelay=(-i*1.9)+'s';e.style.animationDuration=(13+(i%4)*3)+'s';e.style.fontSize='calc(var(--u)*'+(14+(i*7)%16)+')';$('scrTitle').prepend(e)});
 startCover();initUI();requestAnimationFrame(frame);
 </script>
 </body>
